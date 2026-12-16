@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Apply to AIM</title>
+<meta name="description" content="Apply to join AIM (Alliance In Motion), a student charity and volunteer club at Prince Sultan University."/>
+<link rel="icon" type="image/svg+xml" href="aim-heart-icon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Literata:opsz,wght@18..144,400;18..144,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#164a70;
+    --navy-deep:#0f2438;
+    --teal:#159da6;
+    --teal-text:#127a81;
+    --coral:#f15b50;
+    --gold:#d9a441;
+    --paper:#f2e3c4;     /* matches the video's cream so it blends in */
+    --ink:#16232c;
+    --ink-soft:#4a5a63;
+    --hair:rgba(15,36,56,0.14);
+    --card:#fffaf0;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Literata', Georgia, serif;
+    font-size:17px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    position:relative;
+  }
+  /* subtle paper grain */
+  body::before{
+    content:''; position:fixed; inset:0; z-index:1; pointer-events:none;
+    opacity:0.05; mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  h1, h2, .cairo{ font-family:'Cairo', 'Segoe UI', Tahoma, sans-serif; }
+
+  /* ---------- Hero video ---------- */
+  .hero{ padding-top:8px; }
+  .hero-video{
+    display:block;
+    width:100%;
+    max-width:1280px;
+    margin:0 auto;
+    aspect-ratio:16/6;
+    object-fit:cover;
+    object-position:center;
+    background:var(--paper);
+    /* fade the chain of people into the page on both sides */
+    -webkit-mask-image:linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%);
+            mask-image:linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%);
+  }
+  @media (max-width:640px){
+    .hero-video{ aspect-ratio:4/3; }
+  }
+
+  /* ---------- Intro ---------- */
+  .wrap{ max-width:640px; margin:0 auto; padding:0 20px; position:relative; z-index:2; }
+  .intro{ text-align:center; margin-top:-4px; }
+  .eyebrow{
+    font-family:'Cairo', sans-serif; font-size:0.74rem; font-weight:700;
+    letter-spacing:0.14em; text-transform:uppercase; color:var(--teal-text); margin:0;
+  }
+  .eyebrow .ar{ letter-spacing:0; text-transform:none; font-size:0.9rem; }
+  .intro h1{
+    font-size:clamp(2rem, 6vw, 2.8rem); font-weight:800; line-height:1.15;
+    color:var(--navy-deep); margin:6px 0 10px; text-wrap:balance;
+  }
+  .intro p.lede{ color:var(--ink-soft); margin:0 auto; max-width:46ch; text-wrap:pretty; }
+
+  /* ---------- Form card ---------- */
+  .card{
+    margin:32px 0 28px;
+    background:var(--card);
+    border:1px solid var(--hair);
+    border-radius:20px;
+    padding:30px clamp(20px, 5vw, 36px) 32px;
+    box-shadow:0 18px 40px rgba(15,36,56,0.08);
+  }
+  .field{ margin-bottom:16px; }
+  .field label{
+    display:block; font-family:'Cairo', sans-serif; font-weight:600; font-size:0.86rem;
+    margin-bottom:6px; color:var(--ink);
+  }
+  .field .opt{ font-weight:500; color:var(--ink-soft); }
+  .field input, .field select, .field textarea{
+    width:100%; font-family:'Literata', Georgia, serif; font-size:1rem;
+    padding:12px 14px; border-radius:12px; border:1.5px solid var(--hair);
+    background:#fff; color:var(--ink); resize:vertical;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{
+    outline:none; border-color:var(--teal); box-shadow:0 0 0 3px rgba(21,157,166,0.18);
+  }
+  .field select:disabled{ opacity:0.55; }
+  .field-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:480px){ .field-row{ grid-template-columns:1fr; } }
+
+  .btn{
+    width:100%; margin-top:8px;
+    font-family:'Cairo', sans-serif; font-weight:700; font-size:1rem;
+    padding:14px 26px; min-height:48px; border:none; border-radius:999px; cursor:pointer;
+    background:var(--coral); color:#2a0f0b;
+    transition:transform .15s, filter .15s;
+  }
+  .btn:hover{ transform:translateY(-2px); filter:brightness(1.05); }
+  .btn:active{ transform:scale(0.98); }
+  .btn:disabled{ opacity:0.6; cursor:default; transform:none; }
+  .btn:focus-visible{ outline:3px solid var(--navy); outline-offset:3px; }
+
+  .form-status{
+    font-family:'Cairo', sans-serif; font-size:0.9rem; font-weight:600;
+    margin:10px 0 0; min-height:1.2em; text-align:center;
+  }
+  .form-status.err{ color:#b3261e; }
+
+  /* success state */
+  .done{ display:none; text-align:center; padding:12px 0 4px; }
+  .done img{ width:56px; height:auto; margin:0 auto 10px; display:block; animation:beat 3.5s ease-in-out infinite; }
+  .done h2{ margin:0 0 6px; color:var(--navy-deep); font-size:1.5rem; }
+  .done p{ margin:0; color:var(--ink-soft); }
+  .card.sent form{ display:none; }
+  .card.sent .done{ display:block; }
+  @keyframes beat{
+    0%,100%{ transform:scale(1); } 14%{ transform:scale(1.08); } 28%{ transform:scale(1); }
+    42%{ transform:scale(1.08); } 70%{ transform:scale(1); }
+  }
+
+  footer{
+    text-align:center; padding:8px 20px 40px; color:var(--ink-soft); font-size:0.85rem;
+    position:relative; z-index:2;
+  }
+  footer img{ height:26px; width:auto; display:block; margin:0 auto 8px; }
+
+  @media (prefers-reduced-motion:reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <video class="hero-video" id="heroVideo" src="aim-hero.mp4" poster="aim-hero-poster.jpg"
+         autoplay muted loop playsinline preload="auto" aria-label="AIM logo with a chain of people and a beating heart"></video>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <p class="eyebrow">Prince Sultan University · <span class="ar">تحالف الأثر</span></p>
+    <h1>Join AIM</h1>
+    <p class="lede">A student-led club turning care into action, on campus and beyond. Every initiative we run is tied to a UN Sustainable Development Goal.</p>
+  </section>
+
+  <section class="card" id="applyCard" aria-labelledby="formTitle">
+    <h2 id="formTitle" class="eyebrow" style="text-align:center; margin-bottom:18px;">Application form</h2>
+
+    <form id="applyForm" novalidate>
+      <div class="field">
+        <label for="f-name">Full name</label>
+        <input id="f-name" name="name" type="text" autocomplete="name" required />
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-phone">Phone number</label>
+          <input id="f-phone" name="phone_number" type="tel" inputmode="tel" autocomplete="tel" placeholder="05XXXXXXXX" required />
+        </div>
+        <div class="field">
+          <label for="f-email">PSU email</label>
+          <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" required />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-college">College</label>
+          <select id="f-college" required>
+            <option value="" disabled selected>Select</option>
+            <option>College of Computer and Information Sciences</option>
+            <option>College of Engineering</option>
+            <option>College of Business Administration</option>
+            <option>College of Architecture and Design</option>
+            <option>College of Humanities and Sciences</option>
+            <option>College of Law</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-major">Major</label>
+          <select id="f-major" name="major" required disabled>
+            <option value="" disabled selected>Select college first</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-year">Year</label>
+          <select id="f-year" name="year_level" required>
+            <option value="" disabled selected>Select</option>
+            <option>First</option>
+            <option>Second</option>
+            <option>Third</option>
+            <option>Fourth</option>
+            <option>Fifth</option>
+            <option>Sixth+</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-committee">Committee preference</label>
+          <select id="f-committee" name="committee_choice" required>
+            <option value="" disabled selected>Select</option>
+            <option>Events & Programs</option>
+            <option>Media</option>
+            <option>Partnerships</option>
+            <option>Finance & Admin</option>
+            <option>HR</option>
+            <option>No preference</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-experience">Past experience <span class="opt">(optional)</span></label>
+        <textarea id="f-experience" name="past_experience" rows="2"></textarea>
+      </div>
+      <div class="field">
+        <label for="f-why">What will you bring to the club?</label>
+        <textarea id="f-why" name="why_join" rows="3" required></textarea>
+      </div>
+
+      <button type="submit" class="btn" id="applySubmitBtn">Submit application →</button>
+      <p class="form-status" id="applyStatus" role="status" aria-live="polite"></p>
+    </form>
+
+    <div class="done" id="applyDone" tabindex="-1">
+      <img src="aim-heart-icon.svg" alt="" />
+      <h2>Application received!</h2>
+      <p>Thank you for applying to AIM. We'll reach out with next steps soon.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <img src="aim-logo.png" alt="AIM" />
+  A Prince Sultan University student club · التوعية والمسؤولية المجتمعية
+</footer>
+
+<script>
+  // ---------- Hero video: respect reduced motion ----------
+  (function(){
+    var v = document.getElementById('heroVideo');
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      v.removeAttribute('autoplay'); v.pause();
+    } else {
+      var p = v.play(); if (p && p.catch) p.catch(function(){});
+    }
+  })();
+
+  // ---------- College -> Major cascading select ----------
+  var MAJORS_BY_COLLEGE = {
+    'College of Computer and Information Sciences': ['Computer Science', 'Information Systems', 'Software Engineering'],
+    'College of Engineering': ['Civil and Environmental Engineering', 'Electrical Engineering', 'Production & Manufacturing Engineering Management', 'Communications & Networks Engineering', 'Construction Engineering'],
+    'College of Business Administration': ['Aviation Management', 'Accounting', 'Marketing', 'Finance'],
+    'College of Architecture and Design': ['Architecture', 'Interior Design'],
+    'College of Humanities and Sciences': ['Translation', 'Applied Linguistics'],
+    'College of Law': ['Law']
+  };
+  var collegeSelect = document.getElementById('f-college');
+  var majorSelect = document.getElementById('f-major');
+  collegeSelect.addEventListener('change', function(){
+    var majors = MAJORS_BY_COLLEGE[collegeSelect.value] || [];
+    majorSelect.innerHTML = '';
+    var placeholder = document.createElement('option');
+    placeholder.value = ''; placeholder.disabled = true; placeholder.selected = true;
+    placeholder.textContent = 'Select';
+    majorSelect.appendChild(placeholder);
+    majors.forEach(function(m){
+      var opt = document.createElement('option');
+      opt.textContent = m;
+      majorSelect.appendChild(opt);
+    });
+    majorSelect.disabled = majors.length === 0;
+  });
+
+  // ---------- Submit (same connection as the full site) ----------
+  var SUPABASE_URL = 'https://cdkedocfavgkhibqoowh.supabase.co';
+  var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNka2Vkb2NmYXZna2hpYnFvb3doIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk1NDEzMTAsImV4cCI6MjEwNTExNzMxMH0.TzmYK7snjRaRWOXOrHjnUIWuMOKhgGR8JIQ78GPfmxg';
+
+  var form = document.getElementById('applyForm');
+  var card = document.getElementById('applyCard');
+  var statusEl = document.getElementById('applyStatus');
+  var submitBtn = document.getElementById('applySubmitBtn');
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+
+    // friendly validation: jump to the first empty required field
+    var invalid = form.querySelector(':invalid');
+    if (invalid) {
+      statusEl.textContent = 'Please fill in all the required fields.';
+      statusEl.className = 'form-status err';
+      invalid.focus();
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting…';
+    statusEl.textContent = '';
+    statusEl.className = 'form-status';
+
+    var data = {
+      Name: form.name.value.trim(),
+      phone_number: form.phone_number.value.trim(),
+      email: form.email.value.trim(),
+      major: form.major.value.trim(),
+      Year_level: form.year_level.value,
+      committee_choice: form.committee_choice.value,
+      Past_expierence: form.past_experience.value.trim(),
+      Why_join: form.why_join.value.trim()
+    };
+
+    fetch(SUPABASE_URL + '/rest/v1/Applications', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify(data)
+    }).then(function(res){
+      if (!res.ok) {
+        return res.text().then(function(t){ throw new Error('HTTP ' + res.status + ': ' + t); });
+      }
+      form.reset();
+      card.classList.add('sent');
+      document.getElementById('applyDone').focus();
+    }).catch(function(err){
+      console.error(err);
+      statusEl.textContent = "Something went wrong and your application wasn't sent. Please try again.";
+      statusEl.className = 'form-status err';
+    }).finally(function(){
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit application →';
+    });
+  });
+</script>
+</body>
+</html>
