@@ -212,4 +212,301 @@
     <div class="walker" id="walker" aria-hidden="true">
       <svg viewBox="0 0 22 26">
         <circle cx="11" cy="4.2" r="3.6" fill="#f15b50"/>
-        <path d="M6.2 9.8c0-1.5 1.2-2.4 2
+        <path d="M6.2 9.8c0-1.5 1.2-2.4 2.6-2.4h4.4c1.4 0 2.6.9 2.6 2.4v4.6c0 .9-.6 1.6-1.5 1.6H7.7c-.9 0-1.5-.7-1.5-1.6z" fill="#159da6"/>
+        <rect class="leg leg-l" x="7.6" y="15" width="2.8" height="9.5" rx="1.4" fill="#164a70"/>
+        <rect class="leg leg-r" x="11.6" y="15" width="2.8" height="9.5" rx="1.4" fill="#164a70"/>
+      </svg>
+    </div>
+    <form id="applyForm" novalidate>
+      <div class="field">
+        <label for="f-name">Full name</label>
+        <input id="f-name" name="name" type="text" autocomplete="name" required />
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-phone">Phone number</label>
+          <input id="f-phone" name="phone_number" type="tel" inputmode="tel" autocomplete="tel" placeholder="05XXXXXXXX" required />
+        </div>
+        <div class="field">
+          <label for="f-email">PSU email</label>
+          <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" required />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-college">College</label>
+          <select id="f-college" required>
+            <option value="" disabled selected>Select</option>
+            <option>College of Computer and Information Sciences</option>
+            <option>College of Engineering</option>
+            <option>College of Business Administration</option>
+            <option>College of Architecture and Design</option>
+            <option>College of Humanities and Sciences</option>
+            <option>College of Law</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-major">Major</label>
+          <select id="f-major" name="major" required disabled>
+            <option value="" disabled selected>Select college first</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-year">Year</label>
+          <select id="f-year" name="year_level" required>
+            <option value="" disabled selected>Select</option>
+            <option>Preparatory Year (PYP)</option>
+            <option>Year 1</option>
+            <option>Year 2</option>
+            <option>Year 3</option>
+            <option>Year 4</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-committee">Committee preference</label>
+          <select id="f-committee" name="committee_choice" required>
+            <option value="" disabled selected>Select</option>
+            <option>Events & Programs</option>
+            <option>Media</option>
+            <option>Partnerships</option>
+            <option>Finance & Admin</option>
+            <option>HR</option>
+            <option>No preference</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-experience">Past experience</label>
+        <textarea id="f-experience" name="past_experience" rows="2" placeholder="Type &quot;none&quot; if none" required></textarea>
+      </div>
+      <div class="field">
+        <label for="f-why">What will you bring to the club?</label>
+        <textarea id="f-why" name="why_join" rows="3" required></textarea>
+      </div>
+
+      <button type="submit" class="btn" id="applySubmitBtn">Submit application →</button>
+      <p class="form-status" id="applyStatus" role="status" aria-live="polite"></p>
+    </form>
+
+    <div class="done" id="applyDone" tabindex="-1">
+      <img src="aim-heart-icon.svg" alt="" />
+      <h2>Application received!</h2>
+      <p>Thank you for applying to AIM. We'll reach out with next steps soon.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <img src="aim-logo.png" alt="AIM" />
+  A Prince Sultan University student club · التوعية والمسؤولية المجتمعية
+</footer>
+
+<script>
+  // ---------- Hero video: respect reduced motion ----------
+  (function(){
+    var v = document.getElementById('heroVideo');
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      v.removeAttribute('autoplay'); v.pause();
+    } else {
+      var p = v.play(); if (p && p.catch) p.catch(function(){});
+    }
+  })();
+
+  // ---------- Little walker: walks ahead of your cursor, hops between fields ----------
+  (function(){
+    var walker = document.getElementById('walker');
+    var card = document.getElementById('applyCard');
+    if (!walker || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var W = 22, H = 26;
+    var pos = null, current = null, walkTimer = null, hopping = false;
+    var fields = card.querySelectorAll('input, select, textarea');
+
+    // where the cursor is inside a text box, using a hidden copy of the box
+    var mirror = document.createElement('div');
+    mirror.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(mirror);
+    var COPY = ['boxSizing','width','paddingTop','paddingRight','paddingBottom','paddingLeft',
+      'borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth',
+      'fontFamily','fontSize','fontWeight','fontStyle','letterSpacing','lineHeight','textTransform','wordSpacing'];
+    function caret(el){
+      var cs = getComputedStyle(el), ms = mirror.style;
+      COPY.forEach(function(p){ ms[p] = cs[p]; });
+      ms.position = 'absolute'; ms.visibility = 'hidden'; ms.top = '0'; ms.left = '-9999px';
+      ms.whiteSpace = el.tagName === 'TEXTAREA' ? 'pre-wrap' : 'pre';
+      ms.wordWrap = 'break-word'; ms.overflow = 'hidden';
+      ms.height = 'auto';
+      var i = el.selectionStart == null ? el.value.length : el.selectionStart;
+      mirror.textContent = el.value.slice(0, i);
+      var mark = document.createElement('span'); mark.textContent = '\u200b';
+      mirror.appendChild(mark);
+      return { x: mark.offsetLeft - el.scrollLeft, y: mark.offsetTop - el.scrollTop, lh: parseFloat(cs.lineHeight) || 24 };
+    }
+
+    // where he should stand for a field: just right of the cursor
+    function target(el){
+      var c = card.getBoundingClientRect(), r = el.getBoundingClientRect();
+      var x, y;
+      if (el.tagName === 'SELECT') {
+        // dropdowns: he perches on the top edge, near the arrow
+        return { x: r.left - c.left + r.width - W - 40, y: r.top - c.top - H + 3 };
+      } else {
+        var k = caret(el);
+        x = k.x + 6;
+        y = k.y + k.lh * 0.9;
+      }
+      x = Math.max(8, Math.min(x, r.width - W - 30));
+      y = Math.max(H - 4, Math.min(y, r.height - 6));
+      return { x: r.left - c.left + x, y: r.top - c.top + y - H + 4 };
+    }
+
+    function place(p){ walker.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)'; pos = p; }
+
+    function walkTo(p){
+      if (!pos) return place(p);
+      if (Math.abs(p.x - pos.x) < 0.5 && Math.abs(p.y - pos.y) < 0.5) return;
+      walker.classList.toggle('flip', p.x < pos.x - 0.5);
+      walker.classList.add('walking');
+      walker.style.transition = 'transform .22s linear, opacity .2s';
+      place(p);
+      clearTimeout(walkTimer);
+      walkTimer = setTimeout(function(){ walker.classList.remove('walking'); }, 380);
+    }
+
+    function hopTo(p){
+      if (!pos) return place(p);
+      hopping = true;
+      walker.classList.remove('walking');
+      walker.classList.toggle('flip', p.x < pos.x - 0.5);
+      walker.style.transition = 'opacity .2s';
+      var from = pos, dur = 520, t0 = performance.now();
+      var peak = Math.min(from.y, p.y) - 46;
+      (function frame(now){
+        var t = Math.min(1, (now - t0) / dur);
+        var e = t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;      // ease in-out
+        var x = from.x + (p.x - from.x) * e;
+        // arc through the peak
+        var a = from.y, b = peak, c = p.y;
+        var y = (1-t)*(1-t)*a + 2*(1-t)*t*(2*b - (a + c)/2) + t*t*c;
+        walker.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+        if (t < 1) requestAnimationFrame(frame);
+        else {
+          pos = p; hopping = false;
+          walker.classList.remove('landing'); void walker.offsetWidth; walker.classList.add('landing');
+          if (current) walkTo(target(current));
+        }
+      })(t0);
+    }
+
+    function follow(){ if (current && !hopping) walkTo(target(current)); }
+
+    fields.forEach(function(el){
+      el.addEventListener('focus', function(){
+        var jump = current !== el;
+        current = el;
+        requestAnimationFrame(function(){ jump ? hopTo(target(el)) : follow(); });
+      });
+      el.addEventListener('input', follow);
+      el.addEventListener('change', follow);
+      el.addEventListener('keyup', follow);
+      el.addEventListener('click', follow);
+      el.addEventListener('scroll', follow);
+    });
+    window.addEventListener('resize', function(){ if (current) place(target(current)); else place(target(fields[0])); });
+
+    // he starts standing in the first field
+    place(target(fields[0]));
+  })();
+
+  // ---------- College -> Major cascading select ----------
+  var MAJORS_BY_COLLEGE = {
+    'College of Computer and Information Sciences': ['Computer Science', 'Information Systems', 'Software Engineering'],
+    'College of Engineering': ['Civil and Environmental Engineering', 'Electrical Engineering', 'Production & Manufacturing Engineering Management', 'Communications & Networks Engineering', 'Construction Engineering'],
+    'College of Business Administration': ['Aviation Management', 'Accounting', 'Marketing', 'Finance'],
+    'College of Architecture and Design': ['Architecture', 'Interior Design'],
+    'College of Humanities and Sciences': ['Translation', 'Applied Linguistics'],
+    'College of Law': ['Law']
+  };
+  var collegeSelect = document.getElementById('f-college');
+  var majorSelect = document.getElementById('f-major');
+  collegeSelect.addEventListener('change', function(){
+    var majors = MAJORS_BY_COLLEGE[collegeSelect.value] || [];
+    majorSelect.innerHTML = '';
+    var placeholder = document.createElement('option');
+    placeholder.value = ''; placeholder.disabled = true; placeholder.selected = true;
+    placeholder.textContent = 'Select';
+    majorSelect.appendChild(placeholder);
+    majors.forEach(function(m){
+      var opt = document.createElement('option');
+      opt.textContent = m;
+      majorSelect.appendChild(opt);
+    });
+    majorSelect.disabled = majors.length === 0;
+  });
+
+  // ---------- Submit (same connection as the full site) ----------
+  var SUPABASE_URL = 'https://cdkedocfavgkhibqoowh.supabase.co';
+  var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNka2Vkb2NmYXZna2hpYnFvb3doIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk1NDEzMTAsImV4cCI6MjEwNTExNzMxMH0.TzmYK7snjRaRWOXOrHjnUIWuMOKhgGR8JIQ78GPfmxg';
+
+  var form = document.getElementById('applyForm');
+  var card = document.getElementById('applyCard');
+  var statusEl = document.getElementById('applyStatus');
+  var submitBtn = document.getElementById('applySubmitBtn');
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+
+    // friendly validation: jump to the first empty required field
+    var invalid = form.querySelector(':invalid');
+    if (invalid) {
+      statusEl.textContent = 'Please fill in all the required fields.';
+      statusEl.className = 'form-status err';
+      invalid.focus();
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting…';
+    statusEl.textContent = '';
+    statusEl.className = 'form-status';
+
+    var data = {
+      Name: form.name.value.trim(),
+      phone_number: form.phone_number.value.trim(),
+      email: form.email.value.trim(),
+      major: form.major.value.trim(),
+      Year_level: form.year_level.value,
+      committee_choice: form.committee_choice.value,
+      Past_expierence: form.past_experience.value.trim(),
+      Why_join: form.why_join.value.trim()
+    };
+
+    fetch(SUPABASE_URL + '/rest/v1/Applications', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify(data)
+    }).then(function(res){
+      if (!res.ok) {
+        return res.text().then(function(t){ throw new Error('HTTP ' + res.status + ': ' + t); });
+      }
+      form.reset();
+      card.classList.add('sent');
+      document.getElementById('applyDone').focus();
+    }).catch(function(err){
+      console.error(err);
+      statusEl.textContent = "Something went wrong and your application wasn't sent. Please try again.";
+      statusEl.className = 'form-status err';
+    }).finally(function(){
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit application →';
+    });
+  });
+</script>
+</body>
+</html>
