@@ -17,7 +17,7 @@
     --teal-text:#127a81;
     --coral:#f15b50;
     --gold:#d9a441;
-    --paper:#f2e3c4;     /* matches the video's cream so it blends in */
+    --paper:#f2dfb8;     /* matches the video's cream so it blends in */
     --ink:#16232c;
     --ink-soft:#4a5a63;
     --hair:rgba(15,36,56,0.14);
@@ -56,9 +56,13 @@
     object-fit:cover;
     object-position:center;
     background:var(--paper);
-    /* fade the chain of people into the page on both sides */
-    -webkit-mask-image:linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%);
-            mask-image:linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%);
+    /* fade the chain of people into the page on all sides */
+    -webkit-mask-image:linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%),
+                       linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
+    -webkit-mask-composite:source-in;
+            mask-image:linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%),
+                       linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
+            mask-composite:intersect;
   }
   @media (max-width:640px){
     .hero-video{ aspect-ratio:4/3; }
