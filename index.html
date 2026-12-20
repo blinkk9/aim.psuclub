@@ -81,6 +81,20 @@
     color:var(--navy-deep); margin:6px 0 10px; text-wrap:balance;
   }
   .intro p.lede{ color:var(--ink-soft); margin:0 auto; max-width:46ch; text-wrap:pretty; }
+  .intro p.hook{
+    font-family:'Cairo', sans-serif; font-weight:700; font-size:1.25rem;
+    color:#c4443a; margin:-4px 0 10px;
+  }
+  .perks{
+    list-style:none; padding:0; margin:22px auto 0; max-width:440px;
+    display:grid; gap:10px; text-align:left;
+  }
+  .perks li{
+    display:flex; align-items:center; gap:12px;
+    background:rgba(255,250,240,0.7); border:1px solid var(--hair); border-radius:12px;
+    padding:11px 14px; font-size:0.95rem; color:var(--ink);
+  }
+  .perks .dot{ width:10px; height:10px; border-radius:50%; flex:none; }
 
   /* ---------- Form card ---------- */
   .card{
@@ -140,6 +154,27 @@
     42%{ transform:scale(1.08); } 70%{ transform:scale(1); }
   }
 
+  /* ---------- Little walker that follows your typing ---------- */
+  .card{ position:relative; }
+  .walker{
+    position:absolute; left:0; top:0; width:22px; height:26px;
+    pointer-events:none; z-index:5; will-change:transform;
+    transition:opacity .2s;
+  }
+  .walker svg{ display:block; width:22px; height:26px; overflow:visible; transform-origin:50% 100%; }
+  .walker .leg{ transform-box:fill-box; transform-origin:50% 0; }
+  .walker.walking .leg-l{ animation:stepL .32s ease-in-out infinite; }
+  .walker.walking .leg-r{ animation:stepR .32s ease-in-out infinite; }
+  .walker.walking svg{ animation:bob .32s ease-in-out infinite; }
+  .walker.landing svg{ animation:land .18s ease-out; }
+  .walker.flip svg{ transform:scaleX(-1); }
+  @keyframes stepL{ 0%,100%{ transform:rotate(22deg); } 50%{ transform:rotate(-22deg); } }
+  @keyframes stepR{ 0%,100%{ transform:rotate(-22deg); } 50%{ transform:rotate(22deg); } }
+  @keyframes bob{ 0%,100%{ translate:0 0; } 50%{ translate:0 -1.5px; } }
+  @keyframes land{ 0%{ scale:1.15 .8; } 100%{ scale:1 1; } }
+  .card.sent .walker{ opacity:0; }
+  @media (prefers-reduced-motion:reduce){ .walker{ display:none; } }
+
   footer{
     text-align:center; padding:8px 20px 40px; color:var(--ink-soft); font-size:0.85rem;
     position:relative; z-index:2;
@@ -160,200 +195,21 @@
 
 <main class="wrap">
   <section class="intro">
-    <p class="eyebrow">Prince Sultan University · <span class="ar">تحالف الأثر</span></p>
+    <p class="eyebrow">Prince Sultan University · Student Club</p>
     <h1>Join AIM</h1>
-    <p class="lede">A student-led club turning care into action, on campus and beyond. Every initiative we run is tied to a UN Sustainable Development Goal.</p>
+    <p class="hook">Care, in motion.</p>
+    <p class="lede">AIM is PSU's charity and volunteer club. We plan and run initiatives that help people, and every member has a hand in making them happen.</p>
+    <ul class="perks">
+      <li><span class="dot" style="background:var(--coral)"></span>Volunteer at our events and community initiatives</li>
+      <li><span class="dot" style="background:var(--teal)"></span>Join a team: Events, Media, Partnerships, Finance, or HR</li>
+      <li><span class="dot" style="background:var(--gold)"></span>Build real skills in planning, organizing, and leading projects</li>
+    </ul>
   </section>
 
   <section class="card" id="applyCard" aria-labelledby="formTitle">
     <h2 id="formTitle" class="eyebrow" style="text-align:center; margin-bottom:18px;">Application form</h2>
 
-    <form id="applyForm" novalidate>
-      <div class="field">
-        <label for="f-name">Full name</label>
-        <input id="f-name" name="name" type="text" autocomplete="name" required />
-      </div>
-      <div class="field-row">
-        <div class="field">
-          <label for="f-phone">Phone number</label>
-          <input id="f-phone" name="phone_number" type="tel" inputmode="tel" autocomplete="tel" placeholder="05XXXXXXXX" required />
-        </div>
-        <div class="field">
-          <label for="f-email">PSU email</label>
-          <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" required />
-        </div>
-      </div>
-      <div class="field-row">
-        <div class="field">
-          <label for="f-college">College</label>
-          <select id="f-college" required>
-            <option value="" disabled selected>Select</option>
-            <option>College of Computer and Information Sciences</option>
-            <option>College of Engineering</option>
-            <option>College of Business Administration</option>
-            <option>College of Architecture and Design</option>
-            <option>College of Humanities and Sciences</option>
-            <option>College of Law</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="f-major">Major</label>
-          <select id="f-major" name="major" required disabled>
-            <option value="" disabled selected>Select college first</option>
-          </select>
-        </div>
-      </div>
-      <div class="field-row">
-        <div class="field">
-          <label for="f-year">Year</label>
-          <select id="f-year" name="year_level" required>
-            <option value="" disabled selected>Select</option>
-            <option>First</option>
-            <option>Second</option>
-            <option>Third</option>
-            <option>Fourth</option>
-            <option>Fifth</option>
-            <option>Sixth+</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="f-committee">Committee preference</label>
-          <select id="f-committee" name="committee_choice" required>
-            <option value="" disabled selected>Select</option>
-            <option>Events & Programs</option>
-            <option>Media</option>
-            <option>Partnerships</option>
-            <option>Finance & Admin</option>
-            <option>HR</option>
-            <option>No preference</option>
-          </select>
-        </div>
-      </div>
-      <div class="field">
-        <label for="f-experience">Past experience <span class="opt">(optional)</span></label>
-        <textarea id="f-experience" name="past_experience" rows="2"></textarea>
-      </div>
-      <div class="field">
-        <label for="f-why">What will you bring to the club?</label>
-        <textarea id="f-why" name="why_join" rows="3" required></textarea>
-      </div>
-
-      <button type="submit" class="btn" id="applySubmitBtn">Submit application →</button>
-      <p class="form-status" id="applyStatus" role="status" aria-live="polite"></p>
-    </form>
-
-    <div class="done" id="applyDone" tabindex="-1">
-      <img src="aim-heart-icon.svg" alt="" />
-      <h2>Application received!</h2>
-      <p>Thank you for applying to AIM. We'll reach out with next steps soon.</p>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <img src="aim-logo.png" alt="AIM" />
-  A Prince Sultan University student club · التوعية والمسؤولية المجتمعية
-</footer>
-
-<script>
-  // ---------- Hero video: respect reduced motion ----------
-  (function(){
-    var v = document.getElementById('heroVideo');
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      v.removeAttribute('autoplay'); v.pause();
-    } else {
-      var p = v.play(); if (p && p.catch) p.catch(function(){});
-    }
-  })();
-
-  // ---------- College -> Major cascading select ----------
-  var MAJORS_BY_COLLEGE = {
-    'College of Computer and Information Sciences': ['Computer Science', 'Information Systems', 'Software Engineering'],
-    'College of Engineering': ['Civil and Environmental Engineering', 'Electrical Engineering', 'Production & Manufacturing Engineering Management', 'Communications & Networks Engineering', 'Construction Engineering'],
-    'College of Business Administration': ['Aviation Management', 'Accounting', 'Marketing', 'Finance'],
-    'College of Architecture and Design': ['Architecture', 'Interior Design'],
-    'College of Humanities and Sciences': ['Translation', 'Applied Linguistics'],
-    'College of Law': ['Law']
-  };
-  var collegeSelect = document.getElementById('f-college');
-  var majorSelect = document.getElementById('f-major');
-  collegeSelect.addEventListener('change', function(){
-    var majors = MAJORS_BY_COLLEGE[collegeSelect.value] || [];
-    majorSelect.innerHTML = '';
-    var placeholder = document.createElement('option');
-    placeholder.value = ''; placeholder.disabled = true; placeholder.selected = true;
-    placeholder.textContent = 'Select';
-    majorSelect.appendChild(placeholder);
-    majors.forEach(function(m){
-      var opt = document.createElement('option');
-      opt.textContent = m;
-      majorSelect.appendChild(opt);
-    });
-    majorSelect.disabled = majors.length === 0;
-  });
-
-  // ---------- Submit (same connection as the full site) ----------
-  var SUPABASE_URL = 'https://cdkedocfavgkhibqoowh.supabase.co';
-  var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNka2Vkb2NmYXZna2hpYnFvb3doIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk1NDEzMTAsImV4cCI6MjEwNTExNzMxMH0.TzmYK7snjRaRWOXOrHjnUIWuMOKhgGR8JIQ78GPfmxg';
-
-  var form = document.getElementById('applyForm');
-  var card = document.getElementById('applyCard');
-  var statusEl = document.getElementById('applyStatus');
-  var submitBtn = document.getElementById('applySubmitBtn');
-
-  form.addEventListener('submit', function(e){
-    e.preventDefault();
-
-    // friendly validation: jump to the first empty required field
-    var invalid = form.querySelector(':invalid');
-    if (invalid) {
-      statusEl.textContent = 'Please fill in all the required fields.';
-      statusEl.className = 'form-status err';
-      invalid.focus();
-      return;
-    }
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Submitting…';
-    statusEl.textContent = '';
-    statusEl.className = 'form-status';
-
-    var data = {
-      Name: form.name.value.trim(),
-      phone_number: form.phone_number.value.trim(),
-      email: form.email.value.trim(),
-      major: form.major.value.trim(),
-      Year_level: form.year_level.value,
-      committee_choice: form.committee_choice.value,
-      Past_expierence: form.past_experience.value.trim(),
-      Why_join: form.why_join.value.trim()
-    };
-
-    fetch(SUPABASE_URL + '/rest/v1/Applications', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'apikey': SUPABASE_KEY,
-        'Authorization': 'Bearer ' + SUPABASE_KEY,
-        'Prefer': 'return=minimal'
-      },
-      body: JSON.stringify(data)
-    }).then(function(res){
-      if (!res.ok) {
-        return res.text().then(function(t){ throw new Error('HTTP ' + res.status + ': ' + t); });
-      }
-      form.reset();
-      card.classList.add('sent');
-      document.getElementById('applyDone').focus();
-    }).catch(function(err){
-      console.error(err);
-      statusEl.textContent = "Something went wrong and your application wasn't sent. Please try again.";
-      statusEl.className = 'form-status err';
-    }).finally(function(){
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Submit application →';
-    });
-  });
-</script>
-</body>
-</html>
+    <div class="walker" id="walker" aria-hidden="true">
+      <svg viewBox="0 0 22 26">
+        <circle cx="11" cy="4.2" r="3.6" fill="#f15b50"/>
+        <path d="M6.2 9.8c0-1.5 1.2-2.4 2
