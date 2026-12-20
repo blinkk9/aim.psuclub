@@ -372,9 +372,19 @@
       </svg>
     </div>
     <form id="applyForm" novalidate>
-      <div class="field">
-        <label for="f-name">Full name</label>
-        <input id="f-name" name="name" type="text" autocomplete="name" required />
+      <div class="field-row">
+        <div class="field">
+          <label for="f-name">Full name</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required />
+        </div>
+        <div class="field">
+          <label for="f-gender">Gender</label>
+          <select id="f-gender" name="gender" required>
+            <option value="" disabled selected>Select</option>
+            <option>Female</option>
+            <option>Male</option>
+          </select>
+        </div>
       </div>
       <div class="field-row">
         <div class="field">
@@ -786,6 +796,7 @@
 
     var data = {
       Name: form.name.value.trim(),
+      gender: form.gender.value,
       phone_number: form.phone_number.value.trim(),
       email: form.email.value.trim(),
       major: form.major.value.trim(),
