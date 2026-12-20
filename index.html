@@ -6,6 +6,8 @@
 <title>Apply to AIM</title>
 <meta name="description" content="Apply to join AIM (Alliance In Motion), a student charity and volunteer club at Prince Sultan University."/>
 <link rel="icon" type="image/svg+xml" href="aim-heart-icon.svg" />
+<!-- load the logo picture first so it shows up right away -->
+<link rel="preload" as="image" href="aim-hero-poster.jpg" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Literata:opsz,wght@18..144,400;18..144,500&display=swap" rel="stylesheet">
@@ -51,17 +53,13 @@
 
   /* ---------- Hero (the chain of people) ---------- */
   .hero{ padding:18px 0 0; }
-  .hero-video{
-    display:block;
+  /* the still picture shows instantly; the moving version fades in on top once it's ready */
+  .hero-frame{
+    position:relative;
     width:100%;
     max-width:1100px;
-    height:auto;
     margin:0 auto;
-    aspect-ratio:1920/620;          /* the video is cropped close around the people */
-    object-fit:cover;
-    object-position:center;
-    background:var(--paper);
-    border:0; outline:0;
+    aspect-ratio:1920/620;          /* cropped close around the people */
     pointer-events:none;            /* it's a picture, not something to tap */
     -webkit-user-select:none; user-select:none;
     /* fade the edges into the page so there's never a visible box */
@@ -72,16 +70,23 @@
                        linear-gradient(to bottom, transparent 0, #000 11%, #000 89%, transparent 100%);
             mask-composite:intersect;
   }
+  .hero-still, .hero-anim{
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:cover; object-position:center;
+    display:block; border:0; outline:0;
+  }
+  .hero-anim{ opacity:0; transition:opacity .35s ease; background:transparent; }
+  .hero-frame.playing .hero-anim{ opacity:1; }
   /* phones: zoom in on A-I-M so it isn't tiny */
   @media (max-width:640px){
     .hero{ padding-top:14px; }
-    .hero-video{ aspect-ratio:2.1/1; }
+    .hero-frame{ aspect-ratio:2.1/1; }
   }
   /* hide any play button / controls the browser might draw on top */
-  .hero-video::-webkit-media-controls,
-  .hero-video::-webkit-media-controls-panel,
-  .hero-video::-webkit-media-controls-overlay-play-button,
-  .hero-video::-webkit-media-controls-start-playback-button{
+  .hero-anim::-webkit-media-controls,
+  .hero-anim::-webkit-media-controls-panel,
+  .hero-anim::-webkit-media-controls-overlay-play-button,
+  .hero-anim::-webkit-media-controls-start-playback-button{
     display:none !important; -webkit-appearance:none; opacity:0 !important;
   }
 
@@ -314,9 +319,13 @@
 <body>
 
 <header class="hero">
-  <video class="hero-video" id="heroVideo" src="aim-hero.mp4" poster="aim-hero-poster.jpg"
-         autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback
-         tabindex="-1" aria-label="AIM logo with a chain of people and a beating heart"></video>
+  <div class="hero-frame" id="heroFrame">
+    <img class="hero-still" src="aim-hero-poster.jpg" width="1920" height="620" fetchpriority="high"
+         alt="AIM logo with a chain of people holding a heart">
+    <video class="hero-anim" id="heroVideo" src="aim-hero.mp4"
+           autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback
+           tabindex="-1" aria-hidden="true"></video>
+  </div>
 </header>
 
 <main class="wrap">
@@ -437,26 +446,19 @@
 </footer>
 
 <script>
-  // ---------- Hero video: always looks like a picture, never like a video to tap ----------
+  // ---------- Hero: the picture shows right away, the animation fades in once it's playing ----------
   (function(){
+    var frame = document.getElementById('heroFrame');
     var v = document.getElementById('heroVideo');
-    if (!v) return;
-    // if the phone won't autoplay (Low Power Mode, reduced motion...), swap in the still picture instead
-    function useStill(){
-      if (!v.parentNode) return;
-      var img = document.createElement('img');
-      img.src = v.getAttribute('poster');
-      img.alt = v.getAttribute('aria-label');
-      img.className = v.className;
-      v.parentNode.replaceChild(img, v);
-    }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { useStill(); return; }
+    if (!frame || !v) return;
+    // reduced motion: keep the still picture only
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { v.remove(); return; }
+    v.addEventListener('playing', function(){ frame.classList.add('playing'); });
+    // if the phone won't autoplay (e.g. Low Power Mode), just keep the still picture
+    v.addEventListener('error', function(){ v.remove(); });
     v.muted = true;
     var p = v.play();
-    if (p && p.catch) p.catch(useStill);
-    v.addEventListener('error', useStill);
-    // safety net: if it still isn't playing after a few seconds, show the picture
-    setTimeout(function(){ if (v.parentNode && v.paused) useStill(); }, 4000);
+    if (p && p.catch) p.catch(function(){ v.remove(); });
   })();
 
   // ---------- Little walker: naps on the title, then walks, falls and jumps between fields ----------
