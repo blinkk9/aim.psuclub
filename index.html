@@ -102,7 +102,7 @@
     background:var(--card);
     border:1px solid var(--hair);
     border-radius:20px;
-    padding:30px clamp(20px, 5vw, 36px) 32px;
+    padding:44px clamp(20px, 5vw, 36px) 32px;
     box-shadow:0 18px 40px rgba(15,36,56,0.08);
   }
   .field{ margin-bottom:16px; }
@@ -172,6 +172,23 @@
   @keyframes stepR{ 0%,100%{ transform:rotate(-22deg); } 50%{ transform:rotate(22deg); } }
   @keyframes bob{ 0%,100%{ translate:0 0; } 50%{ translate:0 -1.5px; } }
   @keyframes land{ 0%{ scale:1.15 .8; } 100%{ scale:1 1; } }
+  /* sleeping on top of the "Application form" title until you start typing */
+  .walker.sleeping svg{ transform:translate(13px, -11px) rotate(-90deg); animation:breathe 2.4s ease-in-out infinite; }
+  .walker .zzz{
+    position:absolute; left:0; top:6px; font-family:'Cairo', sans-serif; font-weight:700;
+    color:var(--teal-text); font-size:11px; line-height:1; opacity:0; pointer-events:none;
+  }
+  .walker.sleeping .zzz{ animation:zzz 2.4s ease-out infinite; }
+  .walker.sleeping .zzz:nth-child(2){ animation-delay:.8s; }
+  .walker.sleeping .zzz:nth-child(3){ animation-delay:1.6s; }
+  .walker.waking svg{ animation:wake .3s ease-out; }
+  @keyframes breathe{ 0%,100%{ scale:1 1; } 50%{ scale:1.04 1; } }
+  @keyframes zzz{
+    0%{ opacity:0; translate:0 0; font-size:9px; }
+    20%{ opacity:1; }
+    100%{ opacity:0; translate:10px -18px; font-size:14px; }
+  }
+  @keyframes wake{ 0%{ scale:1 .7; } 60%{ scale:1 1.12; } 100%{ scale:1 1; } }
   .card.sent .walker{ opacity:0; }
   @media (prefers-reduced-motion:reduce){ .walker{ display:none; } }
 
@@ -210,6 +227,7 @@
     <h2 id="formTitle" class="eyebrow" style="text-align:center; margin-bottom:18px;">Application form</h2>
 
     <div class="walker" id="walker" aria-hidden="true">
+      <span class="zzz">z</span><span class="zzz">z</span><span class="zzz">z</span>
       <svg viewBox="0 0 22 26">
         <circle cx="11" cy="4.2" r="3.6" fill="#f15b50"/>
         <path d="M6.2 9.8c0-1.5 1.2-2.4 2.6-2.4h4.4c1.4 0 2.6.9 2.6 2.4v4.6c0 .9-.6 1.6-1.5 1.6H7.7c-.9 0-1.5-.7-1.5-1.6z" fill="#159da6"/>
@@ -314,13 +332,14 @@
     }
   })();
 
-  // ---------- Little walker: walks ahead of your cursor, hops between fields ----------
+  // ---------- Little walker: naps on the title, then walks with your typing ----------
   (function(){
     var walker = document.getElementById('walker');
     var card = document.getElementById('applyCard');
     if (!walker || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var W = 22, H = 26;
-    var pos = null, current = null, walkTimer = null, hopping = false;
+    var pos = null, current = null, walkTimer = null, hopping = false, sleeping = true;
+    var title = document.getElementById('formTitle');
     var fields = card.querySelectorAll('input, select, textarea');
 
     // where the cursor is inside a text box, using a hidden copy of the box
@@ -405,6 +424,14 @@
       el.addEventListener('focus', function(){
         var jump = current !== el;
         current = el;
+        if (sleeping) {
+          // wake up, stretch, then jump into the box you're typing in
+          sleeping = false; hopping = true;
+          walker.classList.remove('sleeping');
+          walker.classList.add('waking');
+          setTimeout(function(){ walker.classList.remove('waking'); hopTo(target(current)); }, 320);
+          return;
+        }
         requestAnimationFrame(function(){ jump ? hopTo(target(el)) : follow(); });
       });
       el.addEventListener('input', follow);
@@ -413,10 +440,16 @@
       el.addEventListener('click', follow);
       el.addEventListener('scroll', follow);
     });
-    window.addEventListener('resize', function(){ if (current) place(target(current)); else place(target(fields[0])); });
+    // his bed: lying on top of the "Application form" title
+    function bed(){
+      var c = card.getBoundingClientRect(), r = title.getBoundingClientRect();
+      return { x: r.left - c.left + r.width / 2 - W / 2, y: r.top - c.top - H - 2 };
+    }
+    window.addEventListener('resize', function(){ place(sleeping ? bed() : target(current)); });
 
-    // he starts standing in the first field
-    place(target(fields[0]));
+    // he starts asleep above the title
+    walker.classList.add('sleeping');
+    place(bed());
   })();
 
   // ---------- College -> Major cascading select ----------
