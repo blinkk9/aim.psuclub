@@ -60,7 +60,7 @@
     object-fit:cover;
     object-position:center;
     background:var(--paper);
-    /* fade the chain of people into the page on all sides */
+    /* fade the chain of people into the page on both sides */
     -webkit-mask-image:linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%),
                        linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
     -webkit-mask-composite:source-in;
@@ -172,6 +172,18 @@
   .walker.walking svg{ animation:bob .32s ease-in-out infinite; }
   .walker.landing svg{ animation:land .18s ease-out; }
   .walker.flip svg{ transform:scaleX(-1); }
+  .walker.airborne .leg-l{ transform:rotate(24deg); }
+  .walker.airborne .leg-r{ transform:rotate(-24deg); }
+  /* arms: hang down normally, swing when walking, go up when he jumps or falls */
+  .walker .arm{ transform-box:fill-box; transform-origin:50% 8%; transition:transform .15s ease-out; }
+  .walker .arm-l{ transform:rotate(12deg); }
+  .walker .arm-r{ transform:rotate(-12deg); }
+  .walker.walking .arm-l{ animation:armL .32s ease-in-out infinite; }
+  .walker.walking .arm-r{ animation:armR .32s ease-in-out infinite; }
+  .walker.airborne .arm-l{ animation:none; transform:rotate(155deg); }
+  .walker.airborne .arm-r{ animation:none; transform:rotate(-155deg); }
+  @keyframes armL{ 0%,100%{ transform:rotate(-14deg); } 50%{ transform:rotate(26deg); } }
+  @keyframes armR{ 0%,100%{ transform:rotate(14deg); } 50%{ transform:rotate(-26deg); } }
   @keyframes stepL{ 0%,100%{ transform:rotate(22deg); } 50%{ transform:rotate(-22deg); } }
   @keyframes stepR{ 0%,100%{ transform:rotate(-22deg); } 50%{ transform:rotate(22deg); } }
   @keyframes bob{ 0%,100%{ translate:0 0; } 50%{ translate:0 -1.5px; } }
@@ -237,6 +249,8 @@
     <div class="walker" id="walker" aria-hidden="true">
       <span class="zzz">z</span><span class="zzz">z</span><span class="zzz">z</span>
       <svg viewBox="0 0 22 26">
+        <rect class="arm arm-l" x="4.4" y="8.6" width="2.4" height="7" rx="1.2" fill="#127a81"/>
+        <rect class="arm arm-r" x="15.2" y="8.6" width="2.4" height="7" rx="1.2" fill="#127a81"/>
         <circle cx="11" cy="4.2" r="3.6" fill="#f15b50"/>
         <path d="M6.2 9.8c0-1.5 1.2-2.4 2.6-2.4h4.4c1.4 0 2.6.9 2.6 2.4v4.6c0 .9-.6 1.6-1.5 1.6H7.7c-.9 0-1.5-.7-1.5-1.6z" fill="#159da6"/>
         <rect class="leg leg-l" x="7.6" y="15" width="2.8" height="9.5" rx="1.4" fill="#164a70"/>
@@ -341,17 +355,26 @@
     }
   })();
 
-  // ---------- Little walker: naps on the title, then walks with your typing ----------
+  // ---------- Little walker: naps on the title, then walks, falls and jumps between fields ----------
   (function(){
     var walker = document.getElementById('walker');
     var card = document.getElementById('applyCard');
     if (!walker || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var W = 22, H = 26;
-    var pos = null, current = null, walkTimer = null, hopping = false, sleeping = true;
+    var GRAVITY = 1500;          // px/s², how fast he falls
+    var HOP = 340;               // px/s, how hard he jumps up before dropping into the next box
     var title = document.getElementById('formTitle');
     var fields = card.querySelectorAll('input, select, textarea');
 
-    // where the cursor is inside a text box, using a hidden copy of the box
+    var pos = null;              // where he is right now (always up to date, so he never teleports)
+    var onEl = title;            // the box he's standing on
+    var current = null;          // the field you're in
+    var segs = [], seg = null, raf = 0;
+    var want = null;             // a move that's waiting for him to land first
+    var travelling = null;       // the box he's jumping to
+    var sleeping = true, waking = false;
+
+    // where the caret is inside an input/textarea, using a hidden mirror element
     var mirror = document.createElement('div');
     mirror.setAttribute('aria-hidden', 'true');
     document.body.appendChild(mirror);
@@ -372,76 +395,127 @@
       return { x: mark.offsetLeft - el.scrollLeft, y: mark.offsetTop - el.scrollTop, lh: parseFloat(cs.lineHeight) || 24 };
     }
 
-    // where he should stand for a field: just right of the cursor
+    // target spot for a field: standing just right of the cursor, feet on the text line
     function target(el){
       var c = card.getBoundingClientRect(), r = el.getBoundingClientRect();
-      var x, y;
       if (el.tagName === 'SELECT') {
         // dropdowns: he perches on the top edge, near the arrow
         return { x: r.left - c.left + r.width - W - 40, y: r.top - c.top - H + 3 };
-      } else {
-        var k = caret(el);
-        x = k.x + 6;
-        y = k.y + k.lh * 0.9;
       }
-      x = Math.max(8, Math.min(x, r.width - W - 30));
-      y = Math.max(H - 4, Math.min(y, r.height - 6));
+      var k = caret(el);
+      var x = Math.max(8, Math.min(k.x + 6, r.width - W - 30));
+      var y = Math.max(H - 4, Math.min(k.y + k.lh * 0.9, r.height - 6));
       return { x: r.left - c.left + x, y: r.top - c.top + y - H + 4 };
     }
 
-    function place(p){ walker.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)'; pos = p; }
-
-    function walkTo(p){
-      if (!pos) return place(p);
-      if (Math.abs(p.x - pos.x) < 0.5 && Math.abs(p.y - pos.y) < 0.5) return;
-      walker.classList.toggle('flip', p.x < pos.x - 0.5);
-      walker.classList.add('walking');
-      walker.style.transition = 'transform .22s linear, opacity .2s';
-      place(p);
-      clearTimeout(walkTimer);
-      walkTimer = setTimeout(function(){ walker.classList.remove('walking'); }, 380);
+    // his bed: lying on top of the "Application form" title
+    function bed(){
+      var c = card.getBoundingClientRect(), r = title.getBoundingClientRect();
+      return { x: r.left - c.left + r.width / 2 - W / 2, y: r.top - c.top - H - 2 };
     }
 
-    function hopTo(p){
-      if (!pos) return place(p);
-      hopping = true;
-      walker.classList.remove('walking');
-      walker.classList.toggle('flip', p.x < pos.x - 0.5);
-      walker.style.transition = 'opacity .2s';
-      var from = pos, dur = 520, t0 = performance.now();
-      var peak = Math.min(from.y, p.y) - 46;
-      (function frame(now){
-        var t = Math.min(1, (now - t0) / dur);
-        var e = t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;      // ease in-out
-        var x = from.x + (p.x - from.x) * e;
-        // arc through the peak
-        var a = from.y, b = peak, c = p.y;
-        var y = (1-t)*(1-t)*a + 2*(1-t)*t*(2*b - (a + c)/2) + t*t*c;
-        walker.style.transform = 'translate(' + x + 'px,' + y + 'px)';
-        if (t < 1) requestAnimationFrame(frame);
-        else {
-          pos = p; hopping = false;
-          walker.classList.remove('landing'); void walker.offsetWidth; walker.classList.add('landing');
-          if (current) walkTo(target(current));
-        }
-      })(t0);
+    function draw(){ walker.style.transform = 'translate(' + pos.x + 'px,' + pos.y + 'px)'; }
+    function pose(kind){
+      walker.classList.toggle('walking', kind === 'walk');
+      walker.classList.toggle('airborne', kind === 'fall' || kind === 'jump');
+    }
+    function land(){ walker.classList.remove('landing'); void walker.offsetWidth; walker.classList.add('landing'); }
+
+    // ---- the three moves ----
+    function walk(to, speed){ return { kind:'walk', to:to, speed:speed || 170 }; }
+    function fall(to, hop){ return { kind:'fall', to:to, hop:hop }; }
+    function jump(to){ return { kind:'jump', to:to }; }
+
+    function start(s, now){
+      s.from = { x: pos.x, y: pos.y }; s.t0 = now;
+      var dx = s.to.x - s.from.x, dy = s.to.y - s.from.y;
+      if (s.kind === 'walk') s.dur = Math.min(900, Math.hypot(dx, dy) / s.speed * 1000);
+      if (s.kind === 'fall') { var v = s.hop || 0; s.T = (v + Math.sqrt(v * v + 2 * GRAVITY * Math.max(dy, 0))) / GRAVITY; s.dur = s.T * 1000; }
+      if (s.kind === 'jump') { s.dur = Math.min(1000, 460 + Math.abs(dy) * 0.6); s.peak = Math.min(s.from.y, s.to.y) - 46; }
+      if (Math.abs(dx) > 0.5) walker.classList.toggle('flip', dx < 0);
+      pose(s.kind);
+    }
+    function step(s, t){
+      var f = s.from, to = s.to;
+      if (s.kind === 'walk') {
+        pos = { x: f.x + (to.x - f.x) * t, y: f.y + (to.y - f.y) * t };
+      } else if (s.kind === 'fall') {
+        // jumps up from where he is, drifts over, and speeds up as he drops (real gravity)
+        var sec = t * s.T;
+        pos = { x: f.x + (to.x - f.x) * t, y: t >= 1 ? to.y : f.y - (s.hop || 0) * sec + 0.5 * GRAVITY * sec * sec };
+      } else {
+        var e = t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
+        var a = f.y, b = s.peak, c = to.y;
+        pos = { x: f.x + (to.x - f.x) * e, y: (1-t)*(1-t)*a + 2*(1-t)*t*(2*b - (a + c)/2) + t*t*c };
+      }
     }
 
-    function follow(){ if (current && !hopping) walkTo(target(current)); }
+    function tick(now){
+      raf = 0;
+      if (!seg) {
+        if (want && !waking && !segs.length) { plan(); }   // finished the trip, now catch up
+        seg = segs.shift();
+        if (!seg) { pose(null); return; }
+        start(seg, now);
+      }
+      var t = seg.dur > 0 ? Math.min(1, (now - seg.t0) / seg.dur) : 1;
+      step(seg, t);
+      draw();
+      if (t >= 1) {
+        if (seg.kind !== 'walk') land();
+        if (seg.el) { onEl = seg.el; travelling = null; }   // he made it to the new box
+        seg = null;
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    function kick(){ if (!raf) raf = requestAnimationFrame(tick); }
+
+    // work out how to get from where he is to the field you're in
+    function plan(){
+      var el = want.el, newBox = want.newBox; want = null;
+      var to = target(el), dy = to.y - pos.y;
+      segs = [];
+      if (!newBox || el === onEl || Math.abs(dy) < 12) {
+        // same box (or same row): just walk, or drop/hop a line in a text area
+        segs.push(dy > 12 ? fall(to, 150) : dy < -12 ? jump(to) : walk(to));
+      } else if (dy < 0) {
+        // the box is above him: jump up to it
+        segs.push(jump(to));
+      } else {
+        // the box is below: jump up right where he is, then fall into the next one
+        segs.push(fall(to, HOP));
+      }
+      segs[segs.length - 1].el = el;
+      travelling = el !== onEl ? el : null;
+    }
+
+    // ask him to go to a field; if he's mid-air he finishes the jump/fall first
+    function go(el, newBox){
+      if (!el || sleeping) return;
+      want = { el: el, newBox: newBox || !!(want && want.newBox) };
+      if (waking) return;
+      // already on his way to this box: let him finish the trip, then catch up with your typing
+      if (travelling === el) { want.newBox = false; kick(); return; }
+      if (!seg || seg.kind === 'walk') { seg = null; plan(); }
+      kick();
+    }
+
+    function follow(){ go(current, false); }
 
     fields.forEach(function(el){
       el.addEventListener('focus', function(){
-        var jump = current !== el;
+        var changed = current !== el;
         current = el;
         if (sleeping) {
-          // wake up, stretch, then jump into the box you're typing in
-          sleeping = false; hopping = true;
+          // wake up, stretch, then jump off the title and fall into the box you're typing in
+          sleeping = false; waking = true;
           walker.classList.remove('sleeping');
           walker.classList.add('waking');
-          setTimeout(function(){ walker.classList.remove('waking'); hopTo(target(current)); }, 320);
+          want = { el: el, newBox: true };
+          setTimeout(function(){ walker.classList.remove('waking'); waking = false; kick(); }, 320);
           return;
         }
-        requestAnimationFrame(function(){ jump ? hopTo(target(el)) : follow(); });
+        go(el, changed);
       });
       el.addEventListener('input', follow);
       el.addEventListener('change', follow);
@@ -449,16 +523,15 @@
       el.addEventListener('click', follow);
       el.addEventListener('scroll', follow);
     });
-    // his bed: lying on top of the "Application form" title
-    function bed(){
-      var c = card.getBoundingClientRect(), r = title.getBoundingClientRect();
-      return { x: r.left - c.left + r.width / 2 - W / 2, y: r.top - c.top - H - 2 };
-    }
-    window.addEventListener('resize', function(){ place(sleeping ? bed() : target(current)); });
+
+    // if the page resizes, he walks/falls to the new spot instead of popping there
+    window.addEventListener('resize', function(){
+      if (sleeping) { pos = bed(); draw(); } else follow();
+    });
 
     // he starts asleep above the title
     walker.classList.add('sleeping');
-    place(bed());
+    pos = bed(); draw();
   })();
 
   // ---------- College -> Major cascading select ----------
