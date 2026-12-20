@@ -28,7 +28,11 @@
   html{ scroll-behavior:smooth; }
   body{
     margin:0;
-    background:var(--paper);
+    background:
+      radial-gradient(620px 620px at -4% 56%, rgba(21,157,166,0.24), transparent 70%),
+      radial-gradient(640px 640px at 104% 70%, rgba(241,91,80,0.2), transparent 70%),
+      radial-gradient(560px 460px at 22% 97%, rgba(217,164,65,0.24), transparent 70%),
+      var(--paper);
     color:var(--ink);
     font-family:'Literata', Georgia, serif;
     font-size:17px;
@@ -98,7 +102,7 @@
 
   /* ---------- Form card ---------- */
   .card{
-    margin:32px 0 28px;
+    margin:32px 0 0;
     background:var(--card);
     border:1px solid var(--hair);
     border-radius:20px;
@@ -193,10 +197,14 @@
   @media (prefers-reduced-motion:reduce){ .walker{ display:none; } }
 
   footer{
-    text-align:center; padding:8px 20px 40px; color:var(--ink-soft); font-size:0.85rem;
-    position:relative; z-index:2;
+    position:relative; z-index:2; margin-top:56px;
+    background:var(--navy-deep); color:rgba(243,225,189,0.78);
+    text-align:center; padding:44px 20px 40px; font-size:0.85rem;
+    border-radius:28px 28px 0 0;
   }
-  footer img{ height:26px; width:auto; display:block; margin:0 auto 8px; }
+  footer img{ height:46px; width:auto; display:block; margin:0 auto 12px; }
+  footer .tag{ font-family:'Cairo', sans-serif; font-weight:700; color:#f3e1bd; font-size:1rem; margin:0 0 4px; }
+  footer .small{ margin:0; }
 
   @media (prefers-reduced-motion:reduce){
     *{ animation:none !important; transition:none !important; }
@@ -317,8 +325,9 @@
 </main>
 
 <footer>
-  <img src="aim-logo.png" alt="AIM" />
-  A Prince Sultan University student club · التوعية والمسؤولية المجتمعية
+  <img src="aim-logo-light.png" alt="AIM" />
+  <p class="tag">Care, in motion.</p>
+  <p class="small">A Prince Sultan University student club · التوعية والمسؤولية المجتمعية</p>
 </footer>
 
 <script>
