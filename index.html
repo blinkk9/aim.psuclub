@@ -1,3 +1,14 @@
+Each device now gets its own size:
+
+- **iPhone:** the same as before, nothing changed.
+- **iPad** (portrait and landscape): everything is scaled up so it fills the screen.
+- **Laptop:** a middle size, so it doesn't look huge on a big screen.
+
+I checked all three, and the form and the little guy work on each.
+
+Replace the whole `index.html` on GitHub with this, and check the last line is `</html>`:
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -334,6 +345,39 @@
 
   .card.sent .walker{ opacity:0; }
   @media (prefers-reduced-motion:reduce){ .walker{ display:none; } }
+
+  /* ---------- iPhone: the base styles above ---------- */
+  /* ---------- iPad (768px and up): same layout, scaled up to fill the screen ---------- */
+  @media (min-width:768px){
+    html{ font-size:19px; }
+    body{ font-size:20px; }
+    .hero-frame{ max-width:1180px; }
+    .hero-ar{ width:clamp(260px, 30vw, 340px); }
+    .wrap{ max-width:880px; padding:0 32px; }
+    .intro p.lede{ max-width:720px; }
+    .perks{ max-width:720px; gap:12px; }
+    .perks li{ padding:14px 18px; align-items:flex-start; }
+    .perks .dot{ width:12px; height:12px; margin-top:10px; }
+    .card{ padding:52px 48px 40px; }
+    .field-row{ gap:18px; }
+    .field{ margin-bottom:20px; }
+    .field input, .field select, .field textarea{ padding:14px 16px; }
+    .btn{ min-height:56px; }
+    footer img{ height:56px; }
+  }
+
+  /* ---------- Laptop / desktop (wide screen with a mouse or trackpad): a bit calmer than iPad ---------- */
+  @media (min-width:1200px) and (hover:hover) and (pointer:fine){
+    html{ font-size:18px; }
+    body{ font-size:18px; }
+    .hero-frame{ max-width:1040px; }
+    .hero-ar{ width:280px; }
+    .wrap{ max-width:780px; }
+    .intro p.lede{ max-width:640px; }
+    .perks{ max-width:640px; }
+    .card{ padding:48px 44px 36px; }
+    footer img{ height:52px; }
+  }
 
   footer{
     position:relative; z-index:2; margin-top:56px;
@@ -895,3 +939,4 @@
 </script>
 </body>
 </html>
+```
