@@ -321,6 +321,16 @@
     100%{ opacity:0; translate:var(--dx) var(--dy); scale:1.2; }
   }
 
+  /* sliding to a stop after jumping to the next box: leans back, legs out, little dust clouds */
+  .walker.sliding svg{ rotate:-14deg; }
+  .walker.flip.sliding svg{ rotate:14deg; }
+  .walker.sliding .leg-l{ transform:rotate(34deg); }
+  .walker.sliding .leg-r{ transform:rotate(10deg); }
+  .walker.sliding .arm-l{ transform:rotate(-40deg); }
+  .walker.sliding .arm-r{ transform:rotate(-70deg); }
+  .walker.sliding .puff-l, .walker.sliding .puff-r{ animation:puffL .35s ease-out infinite; }
+  .walker.flip.sliding .puff-l, .walker.flip.sliding .puff-r{ animation-name:puffR; }
+
   /* the ladder he climbs when going back up */
   .ladder{
     position:absolute; z-index:4; width:16px; pointer-events:none;
@@ -609,8 +619,8 @@
     function target(el){
       var c = card.getBoundingClientRect(), r = el.getBoundingClientRect();
       if (el.tagName === 'SELECT') {
-        // dropdowns: he perches on the top edge, near the arrow
-        return { x: r.left - c.left + r.width - W - 40, y: r.top - c.top - H + 3 };
+        // dropdowns: he stands on the top edge, in the middle (so he doesn't cover the labels)
+        return { x: r.left - c.left + r.width / 2 - W / 2, y: r.top - c.top - H + 3 };
       }
       // empty box with a hint (phone number, past experience): stand right after the hint so he doesn't cover it
       var k = (el.placeholder && el.value === '') ? caret(el, el.placeholder) : caret(el);
@@ -630,6 +640,7 @@
       walker.classList.toggle('walking', kind === 'walk');
       walker.classList.toggle('airborne', kind === 'fall' || kind === 'jump');
       walker.classList.toggle('climbing', kind === 'climb');
+      walker.classList.toggle('sliding', kind === 'slide');
     }
     function ouch(){
       // big fall: thud, shaky legs, stars, then a little limp
@@ -663,6 +674,7 @@
     function jump(to){ return { kind:'jump', to:to }; }
     function climb(to){ return { kind:'climb', to:to }; }
     function wait(ms){ return { kind:'wait', ms:ms }; }
+    function slide(to){ return { kind:'slide', to:to }; }
 
     function start(s, now){
       s.from = { x: pos.x, y: pos.y }; s.t0 = now;
@@ -673,6 +685,7 @@
       walker.classList.toggle('running', !!s.run);
       if (s.kind === 'climb') { var d = Math.abs(dy); s.dur = d / Math.max(190, d / 1.8) * 1000; pose('climb'); return; }
       if (s.kind === 'walk') s.dur = Math.min(900, Math.hypot(dx, dy) / s.speed * 1000);
+      if (s.kind === 'slide') s.dur = Math.min(750, 220 + Math.hypot(dx, dy) * 1.6);
       if (s.kind === 'fall') { var v = s.hop || 0; s.T = (v + Math.sqrt(v * v + 2 * GRAVITY * Math.max(dy, 0))) / GRAVITY; s.dur = s.T * 1000; }
       if (s.kind === 'jump') {
         // longer jumps (box to box on the same row) take a bit longer and go a bit higher
@@ -686,6 +699,10 @@
       var f = s.from, to = s.to;
       if (s.kind === 'walk' || s.kind === 'climb' || s.kind === 'wait') {
         pos = { x: f.x + (to.x - f.x) * t, y: f.y + (to.y - f.y) * t };
+      } else if (s.kind === 'slide') {
+        // fast at first, then slows down to a stop
+        var k = 1 - Math.pow(1 - t, 3);
+        pos = { x: f.x + (to.x - f.x) * k, y: f.y + (to.y - f.y) * k };
       } else if (s.kind === 'fall') {
         // jumps up from where he is, drifts over, and speeds up as he drops (real gravity)
         var sec = t * s.T;
@@ -731,6 +748,26 @@
       var el = want.el, newBox = want.newBox; want = null;
       var to = target(el), finalTo = to;
       var key = tadaKey(el), runAfter = false;
+      var across = newBox && el !== onEl && (Math.abs(to.y - pos.y) < 12 || sameRow(el, onEl));
+      if (across) {
+        // box next to him: run to the edge, jump over the gap, slide to a stop in the new box
+        var cc = card.getBoundingClientRect(), ra = onEl.getBoundingClientRect(), rb = el.getBoundingClientRect();
+        var right = rb.left > ra.left;
+        var edgeX = right ? ra.right - cc.left - W - 2 : ra.left - cc.left + 2;
+        var landX = right ? rb.left - cc.left + 4 : rb.right - cc.left - W - 4;
+        segs = [];
+        hideLadder();
+        if (right ? pos.x < edgeX - 2 : pos.x > edgeX + 2) segs.push(run({ x: edgeX, y: pos.y }));
+        segs.push(jump({ x: landX, y: finalTo.y }));
+        var goingOn = right ? finalTo.x > landX : finalTo.x < landX;
+        segs.push(goingOn ? slide(finalTo) : walk(finalTo));
+        var lastA = segs[segs.length - 1];
+        lastA.el = el;
+        if (!key) tadaShown = null;
+        else if (key !== tadaShown) lastA.tada = key;
+        travelling = el;
+        return;
+      }
       if (key && key.indexOf('hint') === 0 && newBox && el !== onEl) {
         // land at the start of the box, then run over to the end of the hint
         var c = card.getBoundingClientRect(), r = el.getBoundingClientRect();
@@ -743,8 +780,7 @@
       if (!newBox || el === onEl) {
         // same box: just walk, or drop/hop a line in a text area
         segs.push(dy > 12 ? fall(to, 150) : dy < -12 ? jump(to) : walk(to));
-      } else if (Math.abs(dy) < 12 || sameRow(el, onEl)) {
-        // next box on the same row: jump across
+      } else if (Math.abs(dy) < 12) {
         segs.push(jump(to));
       } else if (dy < 0) {
         // the box is above him: a ladder pops up on the right, he walks over, climbs up, and walks into the box
