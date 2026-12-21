@@ -23,7 +23,7 @@
 <link rel="preload" as="image" href="aim-hero-poster.jpg" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Literata:opsz,wght@18..144,400;18..144,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@500;600;700;800&family=Literata:opsz,wght@18..144,400;18..144,500&display=swap" rel="stylesheet">
 <style>
   :root{
     --navy:#164a70;
@@ -95,6 +95,8 @@
     .hero{ padding-top:14px; }
     .hero-frame{ aspect-ratio:2.1/1; }
   }
+  /* Arabic logo under the chain of people */
+  .hero-ar{ display:block; width:clamp(170px, 26vw, 260px); height:auto; margin:-6px auto 14px; position:relative; z-index:2; }
   /* hide any play button / controls the browser might draw on top */
   .hero-anim::-webkit-media-controls,
   .hero-anim::-webkit-media-controls-panel,
@@ -130,6 +132,11 @@
     padding:11px 14px; font-size:0.95rem; color:var(--ink);
   }
   .perks .dot{ width:10px; height:10px; border-radius:50%; flex:none; }
+  /* Arabic lines in the about section */
+  .intro .ar-name{ font-family:'Cairo', sans-serif; font-weight:700; font-size:1.15rem; color:var(--navy); margin:-8px 0 8px; }
+  .intro p.lede.ar{ font-size:1.18rem; line-height:1.8; margin-top:8px; }
+  .perk-text{ display:flex; flex-direction:column; gap:2px; flex:1; }
+  .perk-text .ar{ font-size:1.05rem; color:var(--ink-soft); text-align:right; }
 
   /* ---------- Form card ---------- */
   .card{
@@ -146,6 +153,13 @@
     margin-bottom:6px; color:var(--ink);
   }
   .field .opt{ font-weight:500; color:var(--ink-soft); }
+  /* English on the left, Arabic on the right */
+  .field label{ display:flex; justify-content:space-between; align-items:baseline; gap:4px 10px; flex-wrap:wrap; }
+  .field label .ar{ font-weight:700; color:var(--ink-soft); font-size:1.02rem; line-height:1.2; margin-left:auto; }
+  .eyebrow .ar-title{ letter-spacing:0; text-transform:none; font-size:1.05rem; }
+  /* all Arabic text uses Amiri */
+  [lang="ar"]{ font-family:'Amiri', 'Times New Roman', serif !important; }
+  .eyebrow .ar-line{ display:block; letter-spacing:0; text-transform:none; font-size:1.05rem; margin-top:2px; }
   .field input, .field select, .field textarea{
     width:100%; font-family:'Literata', Georgia, serif; font-size:1rem;
     padding:12px 14px; border-radius:12px; border:1.5px solid var(--hair);
@@ -157,7 +171,7 @@
   }
   .field select:disabled{ opacity:0.55; }
   .field-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  @media (max-width:480px){ .field-row{ grid-template-columns:1fr; } }
+  @media (max-width:480px){ .field-row{ grid-template-columns:1fr; gap:0; } }
 
   .btn{
     width:100%; margin-top:8px;
@@ -176,6 +190,13 @@
     margin:10px 0 0; min-height:1.2em; text-align:center;
   }
   .form-status.err{ color:#b3261e; }
+  .form-status [lang="ar"]{ display:block; font-size:1rem; }
+  .field.bad input{ border-color:#b3261e; box-shadow:0 0 0 3px rgba(179,38,30,0.12); }
+  .done .done-ar-title{ font-size:1.35rem; font-weight:700; color:var(--navy-deep); margin:-2px 0 8px; }
+  .done p[lang="ar"]{ margin-top:4px; font-size:1.05rem; }
+  footer .insta{ display:inline-flex; align-items:center; gap:7px; margin-top:14px; color:#f3e1bd; text-decoration:none;
+    font-family:'Cairo', sans-serif; font-weight:700; font-size:0.95rem; padding:8px 16px; border:1.5px solid rgba(243,225,189,0.35); border-radius:999px; }
+  footer .insta:hover{ border-color:#f3e1bd; }
 
   /* success state */
   .done{ display:none; text-align:center; padding:12px 0 4px; }
@@ -278,7 +299,7 @@
   .walker.walking.running .leg-l, .walker.walking.running .leg-r,
   .walker.walking.running .arm-l, .walker.walking.running .arm-r,
   .walker.walking.running svg{ animation-duration:.18s; }
-  /* "tadaaa" next to a hint */
+  /* "tadaaa" next to the word none */
   .walker.tada svg{ animation:tadaHop .55s ease-out; }
   .walker.tada .arm-l{ animation:none; transform:rotate(128deg); }
   .walker.tada .arm-r{ animation:none; transform:rotate(-128deg); }
@@ -339,23 +360,24 @@
            autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback
            tabindex="-1" aria-hidden="true"></video>
   </div>
+  <img class="hero-ar" src="aim-logo-ar.svg" alt="تحالف الأثر" width="444" height="152">
 </header>
 
 <main class="wrap">
   <section class="intro">
-    <p class="eyebrow">Prince Sultan University · Student Club</p>
-    <h1>Join AIM</h1>
-    <p class="hook">Care, in motion.</p>
+    <p class="eyebrow">Prince Sultan University · Student Club<span class="ar-line" lang="ar" dir="rtl">جامعة الأمير سلطان · نادي طلابي</span></p>
+    <h1>Join us</h1>
     <p class="lede">AIM is PSU's charity and volunteer club. We plan and run initiatives that help people, and every member has a hand in making them happen.</p>
+    <p class="lede ar" lang="ar" dir="rtl">نادي العمل الخيري والتطوعي في جامعة الأمير سلطان. نخطط وننفّذ مبادرات تخدم الناس، ولكل عضو دور في تحقيقها.</p>
     <ul class="perks">
-      <li><span class="dot" style="background:var(--coral)"></span>Volunteer at our events and community initiatives</li>
-      <li><span class="dot" style="background:var(--teal)"></span>Join a team: Events, Media, Partnerships, Finance, or HR</li>
-      <li><span class="dot" style="background:var(--gold)"></span>Build real skills in planning, organizing, and leading projects</li>
+      <li><span class="dot" style="background:var(--coral)"></span><span class="perk-text"><span>Volunteer at our events and community initiatives</span><span class="ar" lang="ar" dir="rtl">التطوّع في فعالياتنا ومبادراتنا المجتمعية</span></span></li>
+      <li><span class="dot" style="background:var(--teal)"></span><span class="perk-text"><span>Join a team: Events, Media, Partnerships, Finance, or HR</span><span class="ar" lang="ar" dir="rtl">الانضمام لفريق: الفعاليات، الإعلام، الشراكات، المالية، أو الموارد البشرية</span></span></li>
+      <li><span class="dot" style="background:var(--gold)"></span><span class="perk-text"><span>Build real skills in planning, organizing, and leading projects</span><span class="ar" lang="ar" dir="rtl">اكتساب مهارات حقيقية في التخطيط والتنظيم وقيادة المشاريع</span></span></li>
     </ul>
   </section>
 
   <section class="card" id="applyCard" aria-labelledby="formTitle">
-    <h2 id="formTitle" class="eyebrow" style="text-align:center; margin-bottom:18px;">Application form</h2>
+    <h2 id="formTitle" class="eyebrow" style="text-align:center; margin-bottom:18px;">Application form <span class="ar-title" lang="ar">· نموذج التقديم</span></h2>
 
     <div class="walker" id="walker" aria-hidden="true">
       <span class="zzz">z</span><span class="zzz">z</span><span class="zzz">z</span>
@@ -374,11 +396,11 @@
     <form id="applyForm" novalidate>
       <div class="field-row">
         <div class="field">
-          <label for="f-name">Full name</label>
+          <label for="f-name"><span class="en">Full name</span><span class="ar" lang="ar" dir="rtl">الاسم الكامل</span></label>
           <input id="f-name" name="name" type="text" autocomplete="name" required />
         </div>
         <div class="field">
-          <label for="f-gender">Gender</label>
+          <label for="f-gender"><span class="en">Gender</span><span class="ar" lang="ar" dir="rtl">الجنس</span></label>
           <select id="f-gender" name="gender" required>
             <option value="" disabled selected>Select</option>
             <option>Female</option>
@@ -388,17 +410,17 @@
       </div>
       <div class="field-row">
         <div class="field">
-          <label for="f-phone">Phone number</label>
-          <input id="f-phone" name="phone_number" type="tel" inputmode="tel" autocomplete="tel" placeholder="05XXXXXXXX" required />
+          <label for="f-phone"><span class="en">Phone number</span><span class="ar" lang="ar" dir="rtl">رقم الجوال</span></label>
+          <input id="f-phone" name="phone_number" type="tel" inputmode="numeric" autocomplete="tel" placeholder="05XXXXXXXX" maxlength="10" pattern="05[0-9]{8}" required />
         </div>
         <div class="field">
-          <label for="f-email">PSU email</label>
-          <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" required />
+          <label for="f-email"><span class="en">PSU email</span><span class="ar" lang="ar" dir="rtl">البريد الجامعي</span></label>
+          <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@psu.edu.sa" required />
         </div>
       </div>
       <div class="field-row">
         <div class="field">
-          <label for="f-college">College</label>
+          <label for="f-college"><span class="en">College</span><span class="ar" lang="ar" dir="rtl">الكلية</span></label>
           <select id="f-college" required>
             <option value="" disabled selected>Select</option>
             <option>College of Computer and Information Sciences</option>
@@ -407,10 +429,11 @@
             <option>College of Architecture and Design</option>
             <option>College of Humanities and Sciences</option>
             <option>College of Law</option>
+            <option>College of Medicine</option>
           </select>
         </div>
         <div class="field">
-          <label for="f-major">Major</label>
+          <label for="f-major"><span class="en">Major</span><span class="ar" lang="ar" dir="rtl">التخصص</span></label>
           <select id="f-major" name="major" required disabled>
             <option value="" disabled selected>Select college first</option>
           </select>
@@ -418,7 +441,7 @@
       </div>
       <div class="field-row">
         <div class="field">
-          <label for="f-year">Year</label>
+          <label for="f-year"><span class="en">Year</span><span class="ar" lang="ar" dir="rtl">السنة الدراسية</span></label>
           <select id="f-year" name="year_level" required>
             <option value="" disabled selected>Select</option>
             <option>Preparatory Year (PYP)</option>
@@ -429,7 +452,7 @@
           </select>
         </div>
         <div class="field">
-          <label for="f-committee">Committee preference</label>
+          <label for="f-committee"><span class="en">Committee preference</span><span class="ar" lang="ar" dir="rtl">اللجنة المفضلة</span></label>
           <select id="f-committee" name="committee_choice" required>
             <option value="" disabled selected>Select</option>
             <option>Events & Programs</option>
@@ -442,22 +465,24 @@
         </div>
       </div>
       <div class="field">
-        <label for="f-experience">Past experience</label>
+        <label for="f-experience"><span class="en">Past experience / skills</span><span class="ar" lang="ar" dir="rtl">الخبرات / المهارات</span></label>
         <textarea id="f-experience" name="past_experience" rows="2" placeholder="Type &quot;none&quot; if none" required></textarea>
       </div>
       <div class="field">
-        <label for="f-why">What will you bring to the club?</label>
+        <label for="f-why"><span class="en">Why do you want to join AIM?</span><span class="ar" lang="ar" dir="rtl">سبب رغبتك في الانضمام إلى AIM؟</span></label>
         <textarea id="f-why" name="why_join" rows="3" required></textarea>
       </div>
 
-      <button type="submit" class="btn" id="applySubmitBtn">Submit application →</button>
+      <button type="submit" class="btn" id="applySubmitBtn">Submit · <span lang="ar">إرسال</span> →</button>
       <p class="form-status" id="applyStatus" role="status" aria-live="polite"></p>
     </form>
 
     <div class="done" id="applyDone" tabindex="-1">
       <img src="aim-heart-icon.svg" alt="" />
-      <h2>Application received!</h2>
-      <p>Thank you for applying to AIM. We'll reach out with next steps soon.</p>
+      <h2>Thank you for applying!</h2>
+      <p class="done-ar-title" lang="ar" dir="rtl">شكرًا لتقديمك!</p>
+      <p>We'll reach out with next steps soon.</p>
+      <p lang="ar" dir="rtl">سنتواصل معك قريبًا بالخطوات القادمة.</p>
     </div>
   </section>
 </main>
@@ -465,7 +490,11 @@
 <footer>
   <img src="aim-logo-light.png" alt="AIM" />
   <p class="tag">Care, in motion.</p>
-  <p class="small">A Prince Sultan University student club · التوعية والمسؤولية المجتمعية</p>
+  <p class="small">A Prince Sultan University student club · <span lang="ar">التوعية والمسؤولية المجتمعية</span></p>
+  <a class="insta" href="https://instagram.com/aim.psu" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg>
+    Follow us @aim.psu · <span lang="ar">تابعونا</span>
+  </a>
 </footer>
 
 <script>
@@ -505,7 +534,7 @@
     var BIG_FALL = 230;          // px, a fall this long (about 3 boxes) makes him land hard
     var hurtTimer = 0, limpTimer = 0;
     var exp = document.getElementById('f-experience');
-    var tadaShown = null, tadaTimer = 0;   // which hint / "none" he already did his tadaaa for
+    var tadaShown = null, tadaTimer = 0;   // which "none" he already did his tadaaa for
 
     // the ladder (hidden until he needs to go up)
     var ladder = document.createElement('div');
@@ -594,7 +623,7 @@
     }
     function land(){ walker.classList.remove('landing'); void walker.offsetWidth; walker.classList.add('landing'); }
 
-    // ---- the moves ----
+    // ---- the three moves ----
     function walk(to, speed){ return { kind:'walk', to:to, speed:speed || 170 }; }
     function run(to){ var s = walk(to, 300); s.run = true; return s; }
     function fall(to, hop){ return { kind:'fall', to:to, hop:hop }; }
@@ -749,7 +778,8 @@
     'College of Business Administration': ['Aviation Management', 'Accounting', 'Marketing', 'Finance'],
     'College of Architecture and Design': ['Architecture', 'Interior Design'],
     'College of Humanities and Sciences': ['Translation', 'Applied Linguistics'],
-    'College of Law': ['Law']
+    'College of Law': ['Law'],
+    'College of Medicine': ['Medicine and Surgery (MBBS)']
   };
   var collegeSelect = document.getElementById('f-college');
   var majorSelect = document.getElementById('f-major');
@@ -777,28 +807,55 @@
   var statusEl = document.getElementById('applyStatus');
   var submitBtn = document.getElementById('applySubmitBtn');
 
+  var BTN_HTML = submitBtn.innerHTML;
+  var phoneEl = document.getElementById('f-phone');
+  var emailEl = document.getElementById('f-email');
+
+  // phone: keep digits only (also turns Arabic numerals ٠١٢ into 012)
+  phoneEl.addEventListener('input', function(){
+    var v = phoneEl.value.replace(/[٠-٩]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+                         .replace(/[۰-۹]/g, function(d){ return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); })
+                         .replace(/\D/g, '').slice(0, 10);
+    if (v !== phoneEl.value) phoneEl.value = v;
+    phoneEl.closest('.field').classList.remove('bad');
+  });
+  emailEl.addEventListener('input', function(){ emailEl.closest('.field').classList.remove('bad'); });
+
+  function showError(en, ar, el){
+    statusEl.innerHTML = '';
+    statusEl.appendChild(document.createTextNode(en));
+    var a = document.createElement('span'); a.lang = 'ar'; a.dir = 'rtl'; a.textContent = ar;
+    statusEl.appendChild(a);
+    statusEl.className = 'form-status err';
+    if (el) { el.closest('.field').classList.add('bad'); el.focus(); }
+  }
+
   form.addEventListener('submit', function(e){
     e.preventDefault();
 
     // friendly validation: jump to the first empty required field
-    var invalid = form.querySelector(':invalid');
-    if (invalid) {
-      statusEl.textContent = 'Please fill in all the required fields.';
-      statusEl.className = 'form-status err';
-      invalid.focus();
-      return;
+    var empty = Array.prototype.find.call(form.querySelectorAll('[required]'), function(el){ return !el.value.trim(); });
+    if (empty) { showError('Please fill in all the required fields.', 'يرجى تعبئة جميع الحقول المطلوبة.', null); empty.focus(); return; }
+
+    var phone = phoneEl.value.trim();
+    if (!/^05[0-9]{8}$/.test(phone)) {
+      showError('Phone number should be 10 digits and start with 05.', 'رقم الجوال يجب أن يكون ١٠ أرقام ويبدأ بـ 05.', phoneEl); return;
+    }
+    var email = emailEl.value.trim().toLowerCase();
+    if (!/^[^@\s]+@psu\.edu\.sa$/.test(email)) {
+      showError('Please use your PSU email (ending in @psu.edu.sa).', 'يرجى استخدام بريدك الجامعي (ينتهي بـ ‎@psu.edu.sa).', emailEl); return;
     }
 
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Submitting…';
+    submitBtn.innerHTML = 'Submitting… · <span lang="ar">جارٍ الإرسال…</span>';
     statusEl.textContent = '';
     statusEl.className = 'form-status';
 
     var data = {
       Name: form.name.value.trim(),
       gender: form.gender.value,
-      phone_number: form.phone_number.value.trim(),
-      email: form.email.value.trim(),
+      phone_number: phone,
+      email: email,
       major: form.major.value.trim(),
       Year_level: form.year_level.value,
       committee_choice: form.committee_choice.value,
@@ -816,6 +873,11 @@
       },
       body: JSON.stringify(data)
     }).then(function(res){
+      if (res.status === 409) {
+        // this PSU email already has an application
+        showError('You already applied with this email 💛', 'لقد قدّمت مسبقًا بهذا البريد 💛', emailEl);
+        return;
+      }
       if (!res.ok) {
         return res.text().then(function(t){ throw new Error('HTTP ' + res.status + ': ' + t); });
       }
@@ -824,11 +886,10 @@
       document.getElementById('applyDone').focus();
     }).catch(function(err){
       console.error(err);
-      statusEl.textContent = "Something went wrong and your application wasn't sent. Please try again.";
-      statusEl.className = 'form-status err';
+      showError("Something went wrong and your application wasn't sent. Please try again.", 'حدث خطأ ولم يتم إرسال طلبك، يرجى المحاولة مرة أخرى.', null);
     }).finally(function(){
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Submit application →';
+      submitBtn.innerHTML = BTN_HTML;
     });
   });
 </script>
