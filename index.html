@@ -1,10 +1,8 @@
-Each device now gets its own size:
+Now let me test it actually jumps across (name → gender, phone → email) and stays smooth.
 
-- **iPhone:** the same as before, nothing changed.
-- **iPad** (portrait and landscape): everything is scaled up so it fills the screen.
-- **Laptop:** a middle size, so it doesn't look huge on a big screen.
+The guy climbed the ladder instead of jumping, because the dropdowns are a bit higher than the text boxes. I'll check "same row" by the boxes themselves instead.
 
-I checked all three, and the form and the little guy work on each.
+The little guy now jumps across to the box next to him, for example from Full name to Gender or Phone to Email, with his arms up while he's in the air. I tested it on iPad and laptop, and on iPhone the boxes are stacked so nothing changes there. Submitting the form still works.
 
 Replace the whole `index.html` on GitHub with this, and check the last line is `</html>`:
 
@@ -685,7 +683,11 @@ Replace the whole `index.html` on GitHub with this, and check the last line is `
       if (s.kind === 'climb') { var d = Math.abs(dy); s.dur = d / Math.max(190, d / 1.8) * 1000; pose('climb'); return; }
       if (s.kind === 'walk') s.dur = Math.min(900, Math.hypot(dx, dy) / s.speed * 1000);
       if (s.kind === 'fall') { var v = s.hop || 0; s.T = (v + Math.sqrt(v * v + 2 * GRAVITY * Math.max(dy, 0))) / GRAVITY; s.dur = s.T * 1000; }
-      if (s.kind === 'jump') { s.dur = Math.min(1000, 460 + Math.abs(dy) * 0.6); s.peak = Math.min(s.from.y, s.to.y) - 46; }
+      if (s.kind === 'jump') {
+        // longer jumps (box to box on the same row) take a bit longer and go a bit higher
+        s.dur = Math.min(1000, 460 + Math.abs(dy) * 0.6 + Math.abs(dx) * 0.45);
+        s.peak = Math.min(s.from.y, s.to.y) - 46 - Math.min(30, Math.abs(dx) * 0.08);
+      }
       if (Math.abs(dx) > 0.5) walker.classList.toggle('flip', dx < 0);
       pose(s.kind);
     }
@@ -726,6 +728,13 @@ Replace the whole `index.html` on GitHub with this, and check the last line is `
     }
     function kick(){ if (!raf) raf = requestAnimationFrame(tick); }
 
+    // are these two boxes side by side (same row)?
+    function sameRow(a, b){
+      if (!a || !b || b === title) return false;
+      var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      return Math.abs(ra.top - rb.top) < 10 && Math.abs(ra.left - rb.left) > 20;
+    }
+
     // work out how to get from where he is to the field you're in
     function plan(){
       var el = want.el, newBox = want.newBox; want = null;
@@ -740,9 +749,12 @@ Replace the whole `index.html` on GitHub with this, and check the last line is `
       var dy = to.y - pos.y;
       segs = [];
       hideLadder();
-      if (!newBox || el === onEl || Math.abs(dy) < 12) {
-        // same box (or same row): just walk, or drop/hop a line in a text area
+      if (!newBox || el === onEl) {
+        // same box: just walk, or drop/hop a line in a text area
         segs.push(dy > 12 ? fall(to, 150) : dy < -12 ? jump(to) : walk(to));
+      } else if (Math.abs(dy) < 12 || sameRow(el, onEl)) {
+        // next box on the same row: jump across
+        segs.push(jump(to));
       } else if (dy < 0) {
         // the box is above him: a ladder pops up on the right, he walks over, climbs up, and walks into the box
         var lx = card.clientWidth - W - 6, fromY = pos.y, toY = to.y;
