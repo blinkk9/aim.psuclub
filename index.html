@@ -2,8 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" 
-content="width=device-width, initial-scale=1.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>AIM PSU · Apply to Join the Charity Club</title>
 <meta name="description" content="Apply to join AIM (Alliance In Motion), Prince Sultan University's charity and volunteer club. Care, in motion."/>
 <!-- link preview (WhatsApp, Instagram, iMessage, X, LinkedIn...) -->
@@ -418,7 +417,7 @@ content="width=device-width, initial-scale=1.0"/>
     <p class="eyebrow">Prince Sultan University · Student Club<span class="ar-line" lang="ar" dir="rtl">جامعة الأمير سلطان · نادي طلابي</span></p>
     <h1>Join us</h1>
     <p class="lede">AIM is PSU's charity and volunteer club. We plan and run initiatives that help people, and every member has a hand in making them happen.</p>
-    <p class="lede ar" lang="ar" dir="rtl">نادي تحالف الأثر هو نادي للعمل الخيري والتطوعي في جامعة الأمير سلطان. نخطط وننفّذ مبادرات تخدم الناس، ولكل عضو دور في تحقيقها.</p>
+    <p class="lede ar" lang="ar" dir="rtl">نادي العمل الخيري والتطوعي في جامعة الأمير سلطان. نخطط وننفّذ مبادرات تخدم الناس، ولكل عضو دور في تحقيقها.</p>
     <ul class="perks">
       <li><span class="dot" style="background:var(--coral)"></span><span class="perk-text"><span>Volunteer at our events and community initiatives</span><span class="ar" lang="ar" dir="rtl">التطوّع في فعالياتنا ومبادراتنا المجتمعية</span></span></li>
       <li><span class="dot" style="background:var(--teal)"></span><span class="perk-text"><span>Join a team: Events, Media, Partnerships, Finance, or HR</span><span class="ar" lang="ar" dir="rtl">الانضمام لفريق: الفعاليات، الإعلام، الشراكات، المالية، أو الموارد البشرية</span></span></li>
@@ -446,7 +445,7 @@ content="width=device-width, initial-scale=1.0"/>
     <form id="applyForm" novalidate>
       <div class="field-row">
         <div class="field">
-          <label for="f-name"><span class="en">Full name</span><span class="ar" lang="ar" dir="rtl">الإسم الكامل</span></label>
+          <label for="f-name"><span class="en">Full name</span><span class="ar" lang="ar" dir="rtl">الاسم الكامل</span></label>
           <input id="f-name" name="name" type="text" autocomplete="name" required />
         </div>
         <div class="field">
@@ -929,6 +928,8 @@ content="width=device-width, initial-scale=1.0"/>
   var BTN_HTML = submitBtn.innerHTML;
   var phoneEl = document.getElementById('f-phone');
   var emailEl = document.getElementById('f-email');
+  var nameEl = document.getElementById('f-name');
+  nameEl.addEventListener('input', function(){ nameEl.closest('.field').classList.remove('bad'); });
 
   // phone: keep digits only (also turns Arabic numerals ٠١٢ into 012)
   phoneEl.addEventListener('input', function(){
@@ -956,6 +957,12 @@ content="width=device-width, initial-scale=1.0"/>
     var empty = Array.prototype.find.call(form.querySelectorAll('[required]'), function(el){ return !el.value.trim(); });
     if (empty) { showError('Please fill in all the required fields.', 'يرجى تعبئة جميع الحقول المطلوبة.', null); empty.focus(); return; }
 
+    // full name: English letters only (spaces, - . ' are fine)
+    var fullName = nameEl.value.trim().replace(/\s+/g, ' ');
+    if (!/^[A-Za-z][A-Za-z .'-]*$/.test(fullName)) {
+      showError('Please write your full name in English.', 'يرجى كتابة الاسم الكامل باللغة الإنجليزية.', nameEl); return;
+    }
+
     var phone = phoneEl.value.trim();
     if (!/^05[0-9]{8}$/.test(phone)) {
       showError('Phone number should be 10 digits and start with 05.', 'رقم الجوال يجب أن يكون ١٠ أرقام ويبدأ بـ 05.', phoneEl); return;
@@ -971,7 +978,7 @@ content="width=device-width, initial-scale=1.0"/>
     statusEl.className = 'form-status';
 
     var data = {
-      Name: form.name.value.trim(),
+      Name: fullName,
       gender: form.gender.value,
       phone_number: phone,
       email: email,
