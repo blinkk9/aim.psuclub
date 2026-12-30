@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>AIM PSU · Applications closed</title>
-<meta name="description" content="AIM (Alliance In Motion) is Prince Sultan University's charity and volunteer club. Applications are closed for now. Care, in motion."/>
+<title>AIM PSU · Apply to Join the Charity Club</title>
+<meta name="description" content="AIM (Alliance In Motion) is Prince Sultan University's charity and volunteer club. Applications are open until Thursday, Dec 31, 11:59 PM."/>
 <!-- link preview (WhatsApp, Instagram, iMessage, X, LinkedIn...) -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://aimpsu.com/">
 <meta property="og:site_name" content="AIM PSU">
 <meta property="og:title" content="AIM · تحالف الأثر">
-<meta property="og:description" content="PSU's charity &amp; volunteer club. Applications are closed · نادي العمل الخيري والتطوعي في جامعة الأمير سلطان، التقديم مقفل حاليًا">
+<meta property="og:description" content="PSU's charity &amp; volunteer club. Apply by Thu, Dec 31, 11:59 PM · التقديم مفتوح لين الخميس 31 ديسمبر، 11:59 مساءً">
 <meta property="og:image" content="https://aimpsu.com/og-image.jpg?v=2">
 <meta property="og:image:secure_url" content="https://aimpsu.com/og-image.jpg?v=2">
 <meta property="og:image:type" content="image/jpeg">
@@ -216,6 +216,19 @@
     42%{ transform:scale(1.08); } 70%{ transform:scale(1); }
   }
 
+  /* ---------- Countdown ---------- */
+  .timer{ margin:22px auto 0; max-width:440px; background:var(--navy-deep); color:#f3e1bd; border-radius:18px; padding:16px 16px 14px; }
+  .timer p{ margin:0; font-family:'Cairo', sans-serif; font-weight:700; line-height:1.4; }
+  .timer p [lang="ar"]{ display:block; font-size:1.15em; }
+  .timer .t-head{ font-size:1rem; }
+  .timer .t-date{ font-size:0.86rem; font-weight:600; }
+  .t-row{ display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin:12px 0; }
+  .t-box{ background:rgba(243,225,189,0.1); border-radius:12px; padding:8px 2px 7px; display:flex; flex-direction:column; align-items:center; font-family:'Cairo', sans-serif; line-height:1.25; }
+  .t-box b{ font-size:1.9rem; font-weight:800; line-height:1.15; color:#fff; font-variant-numeric:tabular-nums; }
+  .t-box span{ font-size:0.76rem; font-weight:600; }
+  .t-box span[lang="ar"]{ font-size:0.95rem; }
+  .timer.soon .t-box b{ color:#ff9b91; }      /* last hour */
+
   /* ---------- Applications closed ---------- */
   body:not(.closed) .if-closed, .closed .if-open{ display:none !important; }
   .intro .closed-ar{ font-size:1.6rem; font-weight:700; line-height:1.4; color:var(--navy-deep); margin:-6px 0 12px; }
@@ -379,6 +392,7 @@
     .wrap{ max-width:880px; padding:0 32px; }
     .intro p.lede{ max-width:720px; }
     .perks{ max-width:720px; gap:12px; }
+    .timer{ max-width:720px; padding:22px 24px 20px; }
     .perks li{ padding:14px 18px; align-items:flex-start; }
     .perks .dot{ width:12px; height:12px; margin-top:10px; }
     .card{ padding:52px 48px 40px; }
@@ -397,7 +411,7 @@
     .hero-ar{ width:280px; }
     .wrap{ max-width:780px; }
     .intro p.lede{ max-width:640px; }
-    .perks{ max-width:640px; }
+    .perks, .timer{ max-width:640px; }
     .card{ padding:48px 44px 36px; }
     footer img{ height:52px; }
   }
@@ -417,8 +431,16 @@
   }
 </style>
 </head>
-<!-- applications are CLOSED. To open them again: delete the word closed from the next line -->
-<body class="closed">
+<body>
+<script>
+  // ===== WHEN APPLICATIONS CLOSE (Riyadh time) =====
+  // the page opens and closes by itself. This is 11:59 PM on Thursday, Dec 31 (the last minute counts)
+  var CLOSES_AT = new Date('2026-12-31T23:59:59+03:00').getTime();
+  if (Date.now() >= CLOSES_AT) {
+    document.body.classList.add('closed');
+    document.title = 'AIM PSU · Applications closed';
+  }
+</script>
 
 <header class="hero">
   <div class="hero-frame" id="heroFrame">
@@ -439,6 +461,16 @@
     <p class="closed-ar if-closed" lang="ar" dir="rtl">قفلنا باب التقديم</p>
     <p class="lede">AIM is PSU's charity and volunteer club. We plan and run initiatives that help people, and every member has a hand in making them happen.</p>
     <p class="lede ar" lang="ar" dir="rtl">نادي العمل الخيري والتطوعي في جامعة الأمير سلطان. نخطط وننفّذ مبادرات تخدم الناس، ولكل عضو دور في تحقيقها.</p>
+    <div class="timer if-open" id="timer" role="timer" aria-label="Time left to apply">
+      <p class="t-head">Applications close in <span lang="ar" dir="rtl">باقي على قفل التقديم</span></p>
+      <div class="t-row" dir="ltr">
+        <div class="t-box"><b id="t-d">--</b><span>days</span><span lang="ar">يوم</span></div>
+        <div class="t-box"><b id="t-h">--</b><span>hours</span><span lang="ar">ساعة</span></div>
+        <div class="t-box"><b id="t-m">--</b><span>min</span><span lang="ar">دقيقة</span></div>
+        <div class="t-box"><b id="t-s">--</b><span>sec</span><span lang="ar">ثانية</span></div>
+      </div>
+      <p class="t-date">Thursday, Dec 31 · 11:59 PM <span lang="ar" dir="rtl">الخميس 31 ديسمبر · 11:59 مساءً</span></p>
+    </div>
     <ul class="perks if-open">
       <li><span class="dot" style="background:var(--coral)"></span><span class="perk-text"><span>Volunteer at our events and community initiatives</span><span class="ar" lang="ar" dir="rtl">التطوّع في فعالياتنا ومبادراتنا المجتمعية</span></span></li>
       <li><span class="dot" style="background:var(--teal)"></span><span class="perk-text"><span>Join a team: Events, Media, Partnerships, or HR</span><span class="ar" lang="ar" dir="rtl">الانضمام لفريق: الفعاليات، الإعلام، الشراكات، أو الموارد البشرية</span></span></li>
@@ -922,6 +954,32 @@
     pos = bed(); draw();
   })();
 
+  // ---------- Countdown: ticks every second, and closes the page by itself when it reaches zero ----------
+  (function(){
+    if (document.body.classList.contains('closed')) return;
+    var box = document.getElementById('timer');
+    var d = document.getElementById('t-d'), h = document.getElementById('t-h'),
+        m = document.getElementById('t-m'), s = document.getElementById('t-s');
+    function two(n){ return (n < 10 ? '0' : '') + n; }
+    function tick(){
+      var left = Math.max(0, Math.ceil((CLOSES_AT - Date.now()) / 1000));
+      d.textContent = Math.floor(left / 86400);
+      d.nextElementSibling.textContent = d.textContent === '1' ? 'day' : 'days';
+      h.textContent = two(Math.floor(left / 3600) % 24);
+      m.textContent = two(Math.floor(left / 60) % 60);
+      s.textContent = two(left % 60);
+      box.classList.toggle('soon', left <= 3600);
+      if (left > 0) return;
+      // time's up. If someone just pressed submit, let that finish first
+      if (document.getElementById('applySubmitBtn').disabled) return;
+      clearInterval(timer);
+      if (document.getElementById('applyCard').classList.contains('sent')) { box.style.display = 'none'; return; }
+      location.reload();                     // comes back as the "closed" page
+    }
+    var timer = setInterval(tick, 1000);
+    tick();
+  })();
+
   // ---------- College -> Major cascading select ----------
   var MAJORS_BY_COLLEGE = {
     'College of Computer and Information Sciences': ['Computer Science', 'Information Systems', 'Software Engineering'],
@@ -1037,6 +1095,7 @@
         showError('You already applied with this email 💛', 'لقد قدّمت مسبقًا بهذا البريد 💛', emailEl);
         return;
       }
+      if (!res.ok && Date.now() >= CLOSES_AT) { location.reload(); return; }   // too late, show the closed page
       if (!res.ok) {
         return res.text().then(function(t){ throw new Error('HTTP ' + res.status + ': ' + t); });
       }
