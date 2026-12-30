@@ -429,6 +429,14 @@
   @media (prefers-reduced-motion:reduce){
     *{ animation:none !important; transition:none !important; }
   }
+
+  /* "Apply now" button: jumps down to the form */
+  .apply-now{ display:block; max-width:340px; margin:20px auto 4px; padding:16px 24px; border-radius:999px;
+    background:var(--coral); color:#fff; font-weight:700; font-size:1.15rem; text-align:center; text-decoration:none;
+    box-shadow:0 8px 20px rgba(241,91,80,.32); }
+  .apply-now:active{ transform:translateY(1px); }
+  .apply-now:focus-visible{ outline:3px solid var(--navy); outline-offset:3px; }
+  #applyCard{ scroll-margin-top:14px; }
 </style>
 </head>
 <body>
@@ -471,6 +479,7 @@
       </div>
       <p class="t-date">Thursday, Dec 31 · 11:59 PM <span lang="ar" dir="rtl">الخميس 31 ديسمبر · 11:59 مساءً</span></p>
     </div>
+    <a class="apply-now if-open" href="#applyCard">Apply now · <span lang="ar" dir="rtl">قدّم الآن</span> ↓</a>
     <ul class="perks if-open">
       <li><span class="dot" style="background:var(--coral)"></span><span class="perk-text"><span>Volunteer at our events and community initiatives</span><span class="ar" lang="ar" dir="rtl">التطوّع في فعالياتنا ومبادراتنا المجتمعية</span></span></li>
       <li><span class="dot" style="background:var(--teal)"></span><span class="perk-text"><span>Join a team: Events, Media, Partnerships, or HR</span><span class="ar" lang="ar" dir="rtl">الانضمام لفريق: الفعاليات، الإعلام، الشراكات، أو الموارد البشرية</span></span></li>
